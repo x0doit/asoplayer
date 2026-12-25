@@ -1,0 +1,123 @@
+# AsoPlayer
+
+[Русский](#русский) · [English](#english)
+
+## Русский
+
+Видеоплеер для сайтов на обычном JavaScript: без зависимостей, без фреймворков, сайту не нужен свой сборщик. Это плеер
+сайта AsoPlay, выделенный в отдельную библиотеку, чтобы его мог подключить любой сайт.
+
+### Статус
+
+В разработке, выпусков ещё нет. Первый выпуск — 0.1.0: плеер AsoPlay один к одному и программный интерфейс к нему.
+Сейчас в репозитории каркас: сборка и проверки.
+
+### Что будет в 0.1.0
+
+- Видео из файлов и HLS; hls.js подгружается с адреса сайта только там, где браузер не играет HLS сам.
+- Своя панель: пуск, перемотка с подсказкой времени, громкость, качество, скорость, картинка в картинке, полный экран,
+  снимок кадра, клавиши.
+- Восстановление показа после сбоев сети и запасной адрес видео.
+- Три способа подключить: `AsoPlayer.create(root, options)` — плеер на странице; `AsoPlayer.frame(options)` — плеер в
+  отдельном документе (iframe в песочнице); `AsoPlayer.connect(iframe)` — тот же интерфейс у плеера в iframe.
+- Команды, события и свои типы источников; кнопки пропуска отрезков и перехода дальше; клавиши страницы.
+
+Синтаксис и API кода — не новее Safari 14.
+
+### Сборка и проверки
+
+Нужен Node.js 22 или новее, зависимостей нет.
+
+```sh
+npm test        # проверки node --test — по исходникам, той же склейкой, что и сборка
+npm run build   # сборка в dist/
+```
+
+`tools/build.mjs` склеивает части `src/` в порядке `src/manifest.json` в одну обёртку: внутри — общая область, наружу —
+одно имя `AsoPlayer`. Группа манифеста `{"function": "имя(параметры)", "parts": [...], "return": "…"}` становится
+функцией со своей областью — так у каждого экземпляра плеера своё состояние. Шапки частей в сборку не идут, версия
+берётся из `package.json`, переводы строк — LF: сборка одна байт в байт на любой машине.
+
+| Файл | Что |
+|---|---|
+| `dist/asoplayer.js` | ES-модуль: `import { AsoPlayer } from "./asoplayer.js"` |
+| `dist/asoplayer.global.js` | обычный скрипт: глобальное имя `AsoPlayer` |
+| `dist/asoplayer.css`, `dist/frame.html` | вид и документ плеера для iframe — с 0.1.0 |
+
+`dist/` обновляется коммитом выпуска; между выпусками в нём — последний выпуск.
+
+### Устройство
+
+```text
+src/manifest.json   состав и порядок частей сборки
+src/export.js       объект AsoPlayer — последняя часть
+tools/bundle.cjs    склейка: её берут и сборка, и проверки
+tools/build.mjs     запись dist/
+tests/harness.cjs   сборка из src/ в песочнице vm
+tests/*.test.cjs    проверки
+```
+
+### Лицензия
+
+Все права защищены, см. [COPYRIGHT](COPYRIGHT).
+
+---
+
+## English
+
+A web video player in plain JavaScript: no dependencies, no frameworks, no build step on the site's side. It is the
+player of the AsoPlay site, extracted into a library so that any site can use it.
+
+### Status
+
+In development, no releases yet. The first release, 0.1.0, is the AsoPlay player as it is plus a programmatic
+interface to it. The repository holds the skeleton for now: the build and the checks.
+
+### Coming in 0.1.0
+
+- Video from files and HLS; hls.js is loaded from the site's own address only where the browser cannot play HLS itself.
+- Its own controls: play, seeking with a time tip, volume, quality, speed, picture-in-picture, fullscreen, a frame
+  snapshot, keyboard keys.
+- Playback recovery after network failures and a backup video address.
+- Three ways to use it: `AsoPlayer.create(root, options)` — a player on the page; `AsoPlayer.frame(options)` — a player
+  in its own document (a sandboxed iframe); `AsoPlayer.connect(iframe)` — the same interface for a player in an iframe.
+- Commands, events and custom source types; buttons to skip segments and to go on; page keys.
+
+The code uses no syntax or API newer than Safari 14.
+
+### Build and checks
+
+Node.js 22 or newer, no dependencies.
+
+```sh
+npm test        # node --test checks, against the sources through the same bundler as the build
+npm run build   # build into dist/
+```
+
+`tools/build.mjs` glues the parts of `src/` in the order of `src/manifest.json` into one wrapper: one shared scope
+inside, one name outside — `AsoPlayer`. A manifest group `{"function": "name(params)", "parts": [...], "return": "…"}`
+becomes a function with its own scope, so every player instance has its own state. Part headers stay out of the build,
+the version comes from `package.json`, line endings are LF: the build is byte-identical on any machine.
+
+| File | What |
+|---|---|
+| `dist/asoplayer.js` | ES module: `import { AsoPlayer } from "./asoplayer.js"` |
+| `dist/asoplayer.global.js` | classic script: the global name `AsoPlayer` |
+| `dist/asoplayer.css`, `dist/frame.html` | styles and the player document for an iframe — from 0.1.0 |
+
+`dist/` changes with release commits only; between releases it holds the latest release.
+
+### Layout
+
+```text
+src/manifest.json   parts of the build and their order
+src/export.js       the AsoPlayer object, the last part
+tools/bundle.cjs    the bundler, used by both the build and the checks
+tools/build.mjs     writes dist/
+tests/harness.cjs   the build from src/ in a vm sandbox
+tests/*.test.cjs    checks
+```
+
+### License
+
+All rights reserved, see [COPYRIGHT](COPYRIGHT).

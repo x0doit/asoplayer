@@ -1,0 +1,16 @@
+{
+  "name": "asoplayer",
+  "version": "0.0.0",
+  "description": "Видеоплеер для сайтов без зависимостей / Dependency-free web video player",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Чепела Даниил Максимович (x0doit)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test \"tests/*.test.cjs\""
+  }
+}
