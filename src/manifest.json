@@ -9,6 +9,7 @@
     "skin/markup.js",
     "sources/loader.js",
     "sources/types.js",
+    "frame/protocol.js",
     {
       "function": "createInstance(root, options)",
       "parts": [
@@ -33,8 +34,13 @@
       ],
       "return": "player"
     },
+    "frame/frame.js",
+    "frame/connect.js",
     "export.js"
   ],
+  "frame": {
+    "markup": ["shared/i18n/ru.js", "shared/i18n/en.js", "shared/i18n/lang.js", "skin/markup.js"]
+  },
   "css": [
     "skin/01-root.css",
     "skin/02-panel.css",

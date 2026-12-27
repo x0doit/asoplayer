@@ -11,8 +11,9 @@
 
 В разработке, выпусков ещё нет. Первый выпуск, 0.1.0: плеер AsoPlay один к одному и программный интерфейс к нему.
 Уже есть плеер на странице: `AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и
-своими типами источников, справочник: [docs/api.md](docs/api.md). До 0.1.0 добавятся плеер в iframe, кнопки пропуска
-отрезков и клавиши страницы; до него интерфейс может меняться.
+своими типами источников, и плеер в iframe: `AsoPlayer.frame` в документе `dist/frame.html` и `AsoPlayer.connect` на
+странице. Справочник: [docs/api.md](docs/api.md). До 0.1.0 добавятся кнопки пропуска отрезков и клавиши страницы; до
+него интерфейс может меняться.
 
 ### Что будет в 0.1.0
 
@@ -73,8 +74,10 @@ src/shared/         общее: жизнь экземпляра (таймеры 
 src/skin/           вид: разметка (markup.js) и стили (*.css)
 src/sources/        типы источников (file, hls, свои) и загрузчик hls.js, один на страницу
 src/instance/       экземпляр плеера: части одной функции createInstance(root, options)
+src/frame/          режим кадра: протокол v1, документ кадра (frame.js) и страница (connect.js)
 src/export.js       объект AsoPlayer, последняя часть
 tools/bundle.cjs    склейка: её берут и сборка, и проверки
+tools/frame.cjs     документ кадра dist/frame.html: разметка плеера до скрипта
 tools/build.mjs     запись dist/
 tests/harness.cjs   сборка из src/ в песочнице vm
 tests/*.test.cjs    проверки
@@ -96,8 +99,9 @@ player of the AsoPlay site, extracted into a library so that any site can use it
 
 In development, no releases yet. The first release, 0.1.0, is the AsoPlay player as it is plus a programmatic
 interface to it. The player on a page is already here: `AsoPlayer.create(root, options)` with options, commands,
-state, events and custom source types, see the reference in [docs/api.en.md](docs/api.en.md). The player in an iframe,
-segment skip buttons and page keys come before 0.1.0; until then the interface may change.
+state, events and custom source types, and so is the player in an iframe: `AsoPlayer.frame` in the `dist/frame.html`
+document and `AsoPlayer.connect` on the page. See the reference in [docs/api.en.md](docs/api.en.md). Segment skip
+buttons and page keys come before 0.1.0; until then the interface may change.
 
 ### Coming in 0.1.0
 
@@ -159,8 +163,10 @@ src/shared/         shared code: instance lifetime (timers and listeners), event
 src/skin/           the look: markup (markup.js) and styles (*.css)
 src/sources/        source types (file, hls, custom) and the hls.js loader, one per page
 src/instance/       a player instance: the parts of one function, createInstance(root, options)
+src/frame/          frame mode: protocol v1, the frame document (frame.js) and the page (connect.js)
 src/export.js       the AsoPlayer object, the last part
 tools/bundle.cjs    the bundler, used by both the build and the checks
+tools/frame.cjs     the frame document dist/frame.html: the player markup before the script
 tools/build.mjs     writes dist/
 tests/harness.cjs   the build from src/ in a vm sandbox
 tests/*.test.cjs    checks

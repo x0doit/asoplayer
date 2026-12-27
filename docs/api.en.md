@@ -4,7 +4,8 @@
 
 `AsoPlayer.create(root, options)` puts a player into the page element `root` and returns the player object. A page
 may hold any number of players, each with its own state. `destroy()` removes timers, listeners and hls.js and leaves
-the element empty. The code uses no syntax or API newer than Safari 14. Until 0.1.0 the interface may change.
+the element empty. The player can also live in a separate document in an iframe: see "Frame mode". The code uses no
+syntax or API newer than Safari 14. Until 0.1.0 the interface may change.
 
 ```html
 <link rel="stylesheet" href="asoplayer.css">
@@ -123,6 +124,49 @@ A type with the same name is replaced; when choosing by `test`, custom types go 
 that cannot play here is not taken; if none can play: a notice and `failed` with `unsupported`. A failure reported
 through `ctx.fail` goes into the shared playback recovery. `native: true` lets ▶ start the video before metadata in
 the same gesture: otherwise an iPhone will not allow sound.
+
+## Frame mode
+
+The player can live in a separate document inside an `<iframe>`: the page's styles and scripts do not touch it, and
+the frame runs in a sandbox. The frame document is `dist/frame.html`. Its styles and player markup come before the
+script, so ▶ and the controls show at once, and a press on ▶ while the script is still loading is not lost. The site's
+server writes the settings into the document in place of `{}` in the line
+
+```html
+<script type="application/json" id="asoplayer-config">{}</script>
+```
+
+It is JSON with the keys of `create()` plus `origins`: the origins of the site whose pages hold the frame, with no
+path (scheme, host and a port if it is not the default one), for example `["https://example.com"]`. The frame sends
+events only to them and takes commands only from the parent window at those origins; without `origins` it talks to no
+one. Inside HTML, replace `<`, `>`, `&`, U+2028 and U+2029 in the JSON with `\u003c`, `\u003e`, `\u0026`, `\u2028` and
+`\u2029`. The document's markup is in Russian: with another `lang`, the player rebuilds it once the script loads.
+
+On the page:
+
+```html
+<iframe id="video" src="/player/frame.html" sandbox="allow-scripts" allow="autoplay; fullscreen"></iframe>
+<script src="asoplayer.global.js"></script>
+<script>
+  const player = AsoPlayer.connect(document.getElementById("video"));
+  player.on("ended", () => { /* the next video */ });
+</script>
+```
+
+`connect(iframe)` returns a player with the same interface as `create()`. Its state is whatever the frame sent last:
+the frame sends it with every event, `timeupdate` included. `version` here is the library version in the frame.
+Commands given before the frame's first message are held and sent as soon as the frame answers. `play()` and
+`snapshot()` wait for the frame's answer; when another document loads in the iframe, waiting answers are cancelled
+with `AbortError`, and the new frame sends `ready` again. `contextmenu` comes in page window coordinates. `destroy()`
+removes the subscriptions; the iframe stays. The browser may refuse fullscreen and picture-in-picture on a command
+without a press inside the frame: for fullscreen there is `fullscreen: "host"`.
+
+Protocol v1, if you write the other side yourself. Messages: `{asoplayer: 1, type, name, …}`. The frame sends `event`
+with `data` (player events) and `reply` (the answer to `play` and `snapshot`: the question's `id`, `ok` and `data`
+or `error` with `name`, `message` and `code`); every message carries `session`, the frame document's number, and
+`state`, the player's state. The page sends `command`: `data` holds the arguments as an array, and `play` and
+`snapshot` also carry an `id`; on `hello` the frame repeats `ready`. Unknown messages are skipped. The protocol only
+grows by additions; its number changes only with a breaking change.
 
 ## Look
 

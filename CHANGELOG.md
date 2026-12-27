@@ -4,6 +4,15 @@
 
 ## Не выпущено · Unreleased
 
+- Плеер в iframe: `AsoPlayer.frame(options)` в документе кадра `dist/frame.html` и `AsoPlayer.connect(iframe)` на
+  странице, с тем же интерфейсом, что у `create()` (протокол v1). Настройки кадра пишет сервер сайта, `origins`
+  называет адреса сайта, на страницах которого стоит кадр. Разметка кадра стоит до скрипта: ▶ и панель видны сразу, а
+  нажатие на ▶ до загрузки скрипта не теряется.
+- The player in an iframe: `AsoPlayer.frame(options)` in the frame document `dist/frame.html` and
+  `AsoPlayer.connect(iframe)` on the page, with the same interface as `create()` (protocol v1). The site's server
+  writes the frame's settings, and `origins` names the origins of the site whose pages hold the frame. The frame's
+  markup comes before the script: ▶ and the controls show at once, and a press on ▶ before the script loads is not
+  lost.
 - Кнопка ▶ посередине в низком плеере меньше и не заходит на панель, кнопки сверху и плашку восстановления: не
   меньше 44 px, а где нет места и для такой, её нет (видео пускает ▶ на панели). Последние зазоры через gap во flex
   (значок «Плеер iPhone», громкость, подсказка двойного тапа) тоже сделаны отступами для Safari 14.0.

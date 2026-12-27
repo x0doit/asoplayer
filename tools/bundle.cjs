@@ -2,11 +2,13 @@
  * Склейка AsoPlayer из частей src/ по src/manifest.json, без зависимостей. Её берут и сборка (tools/build.mjs), и
  * проверки (tests/harness.cjs): проверяется ровно то, что уходит в dist/.
  *
- * Манифест: {"js": [...], "css": [...]}. Элемент js — имя части от src/ или группа {"function": "имя(параметры)",
- * "parts": [...], "return": "выражение"}: её части становятся телом функции — так у каждого экземпляра плеера своя
- * область. Все части js живут в одной общей области внутри обёртки, наружу выходит одно имя AsoPlayer — его объявляет
- * последняя часть. Шапка части (комментарий в начале файла) в сборку не идёт, вместо неё — строка с именем части.
- * Переводы строк — LF, версия — из package.json, времени сборки нет: сборка одна байт в байт на любой машине.
+ * Манифест: {"js": [...], "css": [...], "frame": {"markup": [...]}}. Элемент js — имя части от src/ или группа
+ * {"function": "имя(параметры)", "parts": [...], "return": "выражение"}: её части становятся телом функции — так у
+ * каждого экземпляра плеера своя область. Все части js живут в одной общей области внутри обёртки, наружу выходит
+ * одно имя AsoPlayer — его объявляет последняя часть. Шапка части (комментарий в начале файла) в сборку не идёт,
+ * вместо неё — строка с именем части. Переводы строк — LF, версия — из package.json, времени сборки нет: сборка одна
+ * байт в байт на любой машине.
+ * frame.markup — части, из которых tools/frame.cjs собирает разметку документа кадра dist/frame.html.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -14,6 +16,7 @@
 "use strict";
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
+const { framePage } = require("./frame.cjs");
 
 const ROOT = join(__dirname, "..");
 const json = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
@@ -47,6 +50,10 @@ function bundle({ manifest = json("src/manifest.json"), version = json("package.
   };
   if (manifest.css.length) {
     files["asoplayer.css"] = banner(version) + manifest.css.map((name) => part(name, read, (n) => `/* ${n} */`)).join("\n");
+  }
+  if (manifest.frame) {
+    files["frame.html"] = framePage({ parts: manifest.frame.markup.map((name) => read(name)),
+      css: files["asoplayer.css"] || "", js: files["asoplayer.global.js"] });
   }
   return files;
 }

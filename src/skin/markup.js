@@ -5,7 +5,9 @@
  * стилей (skin/*.css). crossorigin у видео ставит экземпляр — только по настройке хозяина.
  * Узел — [тег, свойства, ...дети], текст — строкой; свойство ref — имя ссылки экземпляра и класс ap-<ref> (volumeRange
  * — ap-volume-range). Подписи — из словаря, только текстом и атрибутами: HTML из данных в разметку не попадает.
- * mount — разметка в корень, корень — .asoplayer; unmount — обратно (destroy()).
+ * mount — разметка в корень, корень — .asoplayer; unmount — обратно (destroy()). Готовую разметку документа кадра
+ * (dist/frame.html: та же skin, русский словарь, у корня data-asoplayer-markup) mount подхватывает, а не строит: ▶,
+ * которую нажали до скрипта, — та же; с другим языком — строит заново.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -83,14 +85,26 @@ const build = (doc, spec, refs, svg) => {
 // Корни с плеером: true — tabindex поставил плеер (клавиши ловит корень, щелчок по видео должен давать ему фокус)
 const MOUNTED = new WeakMap();
 
-/** Разметка в корень (его прежнее содержимое уходит); ответ — элементы по ref. */
+/** Готовая разметка в корне — элементы по ref (классы ap-<ref>); не на русском или не хватает узла — null. */
+const adopt = (root, t) => {
+  if (!root.hasAttribute("data-asoplayer-markup") || t !== RU) return null;
+  const refs = {};
+  const found = (spec) => typeof spec === "string" || ((!spec[1].ref
+    || !!(refs[spec[1].ref] = root.querySelector("." + refClass(spec[1].ref)))) && spec.slice(2).every(found));
+  return skin(t).every(found) ? refs : null;
+};
+
+/** Разметка в корень (его прежнее содержимое уходит; готовая — остаётся, adopt); ответ — элементы по ref. */
 const mount = (root, t) => {
   if (MOUNTED.has(root)) throw new Error("AsoPlayer: the element already holds a player, destroy() it first");
-  const refs = {};
-  const nodes = skin(t).map((spec) => build(root.ownerDocument, spec, refs, false));
+  const ready = adopt(root, t);
+  const refs = ready || {};
+  const nodes = ready ? [] : skin(t).map((spec) => build(root.ownerDocument, spec, refs, false));
+  root.removeAttribute("data-asoplayer-markup");
   MOUNTED.set(root, !root.hasAttribute("tabindex"));
   if (MOUNTED.get(root)) root.setAttribute("tabindex", "-1");
   root.classList.add("asoplayer");
+  if (ready) return refs;
   root.textContent = "";
   nodes.forEach((node) => root.appendChild(node));
   return refs;
