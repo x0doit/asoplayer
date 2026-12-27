@@ -12,8 +12,8 @@ const assert = require("node:assert/strict");
 const { player } = require("./player.cjs");
 
 const SOURCES = [
-  { label: "720p", url: "https://cdn.test/720.mp4", backup: "/backup/720.mp4" },
-  { label: "480p", url: "https://cdn.test/480.mp4", backup: "/backup/480.mp4" },
+  { label: "720p", url: "https://media.test/720.mp4", backup: "/backup/720.mp4" },
+  { label: "480p", url: "https://media.test/480.mp4", backup: "/backup/480.mp4" },
 ];
 const DATA = { opening: [42, 134], ending: [1320, 1410] };
 
