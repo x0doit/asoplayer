@@ -59,7 +59,7 @@ Safari has `aspect-ratio` from version 15: for Safari 14, give the block a heigh
 | `setSources(list, {at, play, expiresIn})` | fresh links (the answer to `refresh`) or another video: like a new player with the same options. `at`: the second (none: the current one), `play`: whether to play (none: as the viewer wanted); the quality label is kept if the list has it; an empty list: no video |
 | `snapshot()` | a frame snapshot; returns a promise of `{dataUrl, width, height, time}`, rejected with `code`: `not_ready`, `not_allowed`, `blank` |
 | `requestFullscreen()`, `exitFullscreen()` | fullscreen and back |
-| `fullscreenState({on, own, failed})` | the page's answer to `fullscreenrequest`: expanded (`on`), its own screen without browser fullscreen (`own`), could not (`failed`) |
+| `fullscreenState({on, own, failed})` | the page's answer to `fullscreenrequest`: expanded (`on`), its own screen without browser fullscreen (`own`), could not (`failed`). If the page has its own screen, say so in advance with `{on: false, own: true}`: otherwise, where the browser expands only the video (Safari on iPhone), the button opens the system video screen |
 | `togglePip()` | picture-in-picture |
 | `press(key)` | a key from the page: `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Space`, `KeyF`, `KeyM` |
 | `refuse()` | refusal of `refresh`: "The video did not load", ▶ becomes "Continue" |

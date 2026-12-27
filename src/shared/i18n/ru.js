@@ -25,7 +25,7 @@ const RU = {
   shot: "Сделать скриншот",
   native: "Плеер iPhone",
   nativeTitle: "Системный плеер видео",
-  level: "Громкость {n} %",
+  level: "Громкость {n}\u00a0%",
   levelOff: "Звук выключен",
   step: "{sign}{n} с",
   of: "из",

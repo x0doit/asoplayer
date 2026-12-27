@@ -4,6 +4,19 @@
 
 ## Не выпущено · Unreleased
 
+- Проверки плеера AsoPlay перенесены в библиотеку и идут без браузера, на поддельных окне, документе и видео:
+  восстановление показа, зависания, ожидание сервера, отказ, подсказка над полосой и громкость стрелками, hls.js,
+  запасной адрес, касания и свой экран на iPhone, нажатие на ▶ до загрузки кадра, клавиши страницы. Новые: плеер от
+  `create()` до `destroy()` и протокол кадра в обе стороны. Подпись «Громкость 40 %» снова с неразрывным пробелом,
+  как в AsoPlay. В справочнике: страница со своим экраном говорит о нём заранее,
+  `fullscreenState({on: false, own: true})`, иначе на iPhone кнопка откроет системный экран видео.
+- The AsoPlay player's checks moved into the library and run without a browser, on a fake window, document and
+  video: recovery, stalls, waiting for the server, refusal, the time tip and arrow-key volume, hls.js, backup
+  addresses, touch and the page's own screen on iPhone, a press on ▶ before the frame loads, page keys. New ones: the
+  player from `create()` to `destroy()` and the frame protocol both ways. The Russian volume label
+  ("Громкость 40 %") has its non-breaking space again, as in AsoPlay. In the reference: a page with its own screen
+  says so in advance, `fullscreenState({on: false, own: true})`, otherwise on iPhone the button opens the system
+  video screen.
 - Кнопки пропуска отрезков и «дальше» поверх видео (`AsoPlayer.skips`) и клавиши плеера, когда фокус на странице
   (`AsoPlayer.keys`), как в плеере AsoPlay. Кнопки стоят над панелью по её замеру: у плеера новое поле состояния
   `panel` и событие `panelchange`, в режиме кадра они идут по протоколу. Значки кнопок даёт страница классами.

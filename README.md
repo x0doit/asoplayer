@@ -13,8 +13,8 @@
 есть плеер на странице: `AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и своими
 типами источников, плеер в iframe (`AsoPlayer.frame` в документе `dist/frame.html` и `AsoPlayer.connect` на странице),
 кнопки пропуска отрезков (`AsoPlayer.skips`) и клавиши страницы (`AsoPlayer.keys`). Справочник:
-[docs/api.md](docs/api.md), виджеты страницы: [docs/page.md](docs/page.md). Все части 0.1.0 уже есть; до выпуска
-добавятся проверки, а интерфейс ещё может меняться.
+[docs/api.md](docs/api.md), виджеты страницы: [docs/page.md](docs/page.md). Все части 0.1.0 и проверки к ним уже
+есть; до выпуска интерфейс ещё может меняться.
 
 ### Что будет в 0.1.0
 
@@ -82,6 +82,7 @@ tools/bundle.cjs    склейка: её берут и сборка, и пров
 tools/frame.cjs     документ кадра dist/frame.html: разметка плеера до скрипта
 tools/build.mjs     запись dist/
 tests/harness.cjs   сборка из src/ в песочнице vm
+tests/player.cjs    плеер в песочнице на поддельных окне, документе и видео (browser.cjs, dom.cjs, media.cjs)
 tests/*.test.cjs    проверки
 docs/api.md         программный интерфейс
 docs/page.md        виджеты страницы: кнопки пропуска и клавиши
@@ -105,8 +106,8 @@ interface to it. The player on a page is already here: `AsoPlayer.create(root, o
 state, events and custom source types, and so are the player in an iframe (`AsoPlayer.frame` in the `dist/frame.html`
 document and `AsoPlayer.connect` on the page), segment skip buttons (`AsoPlayer.skips`) and page keys
 (`AsoPlayer.keys`). See the reference in [docs/api.en.md](docs/api.en.md) and the page widgets in
-[docs/page.en.md](docs/page.en.md). All parts of 0.1.0 are here; checks come before the release, and until then the
-interface may change.
+[docs/page.en.md](docs/page.en.md). All parts of 0.1.0 and their checks are here; until the release the interface
+may change.
 
 ### Coming in 0.1.0
 
@@ -175,6 +176,7 @@ tools/bundle.cjs    the bundler, used by both the build and the checks
 tools/frame.cjs     the frame document dist/frame.html: the player markup before the script
 tools/build.mjs     writes dist/
 tests/harness.cjs   the build from src/ in a vm sandbox
+tests/player.cjs    the player in a sandbox on a fake window, document and video (browser.cjs, dom.cjs, media.cjs)
 tests/*.test.cjs    checks
 docs/api.en.md      the programmatic interface
 docs/page.en.md     page widgets: skip buttons and keys

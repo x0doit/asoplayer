@@ -59,7 +59,7 @@
 | `setSources(list, {at, play, expiresIn})` | новые ссылки (ответ на `refresh`) или другое видео: как новый плеер с теми же настройками. `at`: секунда (нет: текущая), `play`: пускать ли (нет: как хотел зритель); подпись качества сохраняется, если она есть в списке; пустой список: видео нет |
 | `snapshot()` | снимок кадра; ответ промис `{dataUrl, width, height, time}`, отказ с `code`: `not_ready`, `not_allowed`, `blank` |
 | `requestFullscreen()`, `exitFullscreen()` | во весь экран и обратно |
-| `fullscreenState({on, own, failed})` | ответ страницы на `fullscreenrequest`: раскрыла (`on`), это её свой экран без полного экрана браузера (`own`), не смогла (`failed`) |
+| `fullscreenState({on, own, failed})` | ответ страницы на `fullscreenrequest`: раскрыла (`on`), это её свой экран без полного экрана браузера (`own`), не смогла (`failed`). Свой экран у страницы есть: скажите заранее, `{on: false, own: true}`, иначе там, где браузер раскрывает только видео (Safari на iPhone), кнопка откроет системный экран видео |
 | `togglePip()` | картинка в картинке |
 | `press(key)` | клавиша со страницы: `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Space`, `KeyF`, `KeyM` |
 | `refuse()` | отказ на `refresh`: «Видео не загрузилось», ▶ становится «Продолжить» |
