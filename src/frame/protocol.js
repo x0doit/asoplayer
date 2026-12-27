@@ -5,7 +5,7 @@
  * страница отвечает на вопросы о времени и прочем сразу. Страница шлёт команды (type "command": FRAME_COMMANDS — без
  * ответа, FRAME_ASKS — с ответом reply), аргументы — массивом data; hello — кадр повторит ready (страница подключилась
  * позже, чем он загрузился). Неизвестное — мимо; новое — только добавлением, номер протокола меняется лишь при
- * ломающем.
+ * ломающем. readPanel — место панели {right, bottom, height} из чужих данных (сообщение кадра, объект страницы).
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -14,7 +14,7 @@ const PROTOCOL = 1;
 const FRAME_EVENTS = ["ready", "play", "pause", "playing", "waiting", "ended", "timeupdate", "durationchange",
   "seeking", "volumechange", "ratechange", "qualitychange", "controls", "snapshot", "snapshoterror", "contextmenu",
   "fullscreenrequest", "pointerdown", "recovering", "recovered", "refresh", "refreshwish", "refreshcancel", "check",
-  "failed"];
+  "failed", "panelchange"];
 const FRAME_COMMANDS = ["pause", "toggle", "seek", "setVolume", "setMuted", "setRate", "setQuality", "setSources",
   "refuse", "serverDown", "serverUp", "requestFullscreen", "exitFullscreen", "fullscreenState", "togglePip", "press"];
 const FRAME_ASKS = ["play", "snapshot"];
@@ -26,4 +26,9 @@ const isFrameMessage = (data) => !!data && typeof data === "object" && data.asop
 /** Состояние плеера для страницы — те же геттеры, что у плеера (instance/17-api.js) */
 const frameState = (player) => ({ time: player.time, duration: player.duration, paused: player.paused,
   ended: player.ended, volume: player.volume, muted: player.muted, rate: player.rate, quality: player.quality,
-  qualities: player.qualities, state: player.state, can: player.can, version: player.version });
+  qualities: player.qualities, state: player.state, can: player.can, version: player.version, panel: player.panel });
+
+/** Место панели: три конечных числа — копия, иначе null (панели нет) */
+const readPanel = (raw) => (raw && typeof raw === "object" && [raw.right, raw.bottom, raw.height].every(
+  (value) => typeof value === "number" && Number.isFinite(value)) ? { right: raw.right, bottom: raw.bottom,
+  height: raw.height } : null);

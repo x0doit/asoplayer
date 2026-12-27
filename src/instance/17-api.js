@@ -5,7 +5,7 @@
  * восстанавливается, промис выполнен сразу, а показ пойдёт, когда позиция вернётся. snapshot() — промис снимка
  * (часть 12). Состояние — только чтение, в миг вопроса: state — idle (видео нет или его ещё не пускали), loading,
  * playing, paused, recovering, failed, ended; can — что плеер умеет: хозяин включает свои функции по нему, а не по
- * номеру версии.
+ * номеру версии; panel — место панели для кнопок поверх видео (часть 3) или null.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -45,6 +45,7 @@
     get quality() { return sources[currentQuality] ? sources[currentQuality].label : ""; },
     get qualities() { return sources.map((item) => item.label); },
     get version() { return VERSION; },
+    get panel() { return readPanel(panelBox); },
     get state() {
       if (unsupported || refused) return "failed";
       if (recovery) return "recovering";

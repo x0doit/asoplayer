@@ -5,7 +5,8 @@
  * Меню качества и скорости не выше плеера: что не влезло в столбец, уходит в соседние, пока меню не шире плеера
  * (fitMenu) — полосы прокрутки на iPhone не видно, и нижний пункт пропадал. Панель — в один ряд и без вылета за край
  * (fitPanel): узкому плееру сначала кнопки уже, потом скорость в угол, последним — без кнопки качества. ▶ — между
- * углом и панелью (fitStart): 72 px, иначе меньше, но не меньше 44 — пальцу; не влезает и так — его нет.
+ * углом и панелью (fitStart): 72 px, иначе меньше, но не меньше 44 — пальцу; не влезает и так — его нет. Место
+ * панели — кнопкам поверх видео (measurePanel, page/skips.js).
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -79,11 +80,24 @@
     start.style.transform = size && size < START_SIZES[0] ? "scale(" + size / START_SIZES[0] + ")" : "";
     start.style.visibility = size ? "" : "hidden";
   };
-  // Панель, потом ▶: ему место — между ней и углом
+  // Место панели кнопкам поверх видео (page/skips.js): px от правого и нижнего края корня и высота, по раскладке
+  // (transform, которым панель уезжает, не в счёт); панели нет или она скрыта — null. Хозяину — panelchange, только
+  // когда числа поменялись
+  let panelBox = null;
+  const measurePanel = () => {
+    const box = !bare && controls.offsetWidth ? { right: root.clientWidth - controls.offsetLeft - controls.offsetWidth,
+      bottom: root.clientHeight - controls.offsetTop - controls.offsetHeight, height: controls.offsetHeight } : null;
+    if (box === panelBox || (box && panelBox && box.right === panelBox.right && box.bottom === panelBox.bottom
+      && box.height === panelBox.height)) return;
+    panelBox = box;
+    emit("panelchange", readPanel(box));
+  };
+  // Панель, потом ▶: ему место — между ней и углом; потом её место — кнопкам поверх видео
   const fitPanel = () => {
     if (bare) return;
     stepPanel();
     fitStart();
+    measurePanel();
   };
   const scheduleControlsHide = (delay = 4000) => {
     clearTimeout(controlsTimer);

@@ -1,0 +1,47 @@
+/*
+ * Вид, часть 5: кнопки поверх видео (AsoPlayer.skips, page/skips.js) — как в плеере AsoPlay. Слой во весь блок над
+ * видео: нажатия проходят к видео, кроме самих кнопок. Кнопка справа над панелью, край в край с ней: место — по
+ * замеру панели (.is-placed: --ap-skip-right и --ap-skip-bottom ставит виджет), без замера — 12 и 80 px, а в слое до
+ * 700 px — 8 и 70 (@container; Safari 14 его не знает — там 12 и 80). «Дальше» — только во весь экран (предок
+ * :fullscreen или с классом is-fullscreen) или всегда (.is-next-always); пока она видна, кнопки отрезка нет. Слой
+ * бывает и вне .asoplayer (страница с iframe): у переменных — запасные значения, те же, что у плеера. Внутри плеера
+ * слой ниже меню панели. Зазор у значка — отступом: gap во flex в Safari 14.0 нет.
+ *
+ * Автор: Чепела Даниил Максимович.
+ * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ */
+.ap-skips {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; container-type: inline-size;
+  pointer-events: none;
+}
+.asoplayer .ap-skips { z-index: 3; }
+.ap-skip {
+  position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 80px; display: none; align-items: center;
+  height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ap-panel, #1b2532);
+  box-shadow: var(--ap-shadow, 0 16px 40px -8px rgba(0, 0, 0, .6), 0 0 0 1px #3a4d62); color: var(--ap-text, #f4f7fa);
+  font: 600 14px/1 var(--ap-font, Onest, "Segoe UI", system-ui, -apple-system, sans-serif); white-space: nowrap;
+  cursor: pointer; pointer-events: auto;
+}
+.ap-skip-part:not([hidden]), .ap-skips.is-next-always .ap-skip-next:not([hidden]),
+.is-fullscreen .ap-skip-next:not([hidden]) { display: inline-flex; }
+/* Отдельными правилами: браузер без такого псевдокласса выбросил бы весь список, а с ним и кнопку отрезка */
+:-webkit-full-screen .ap-skip-next:not([hidden]) { display: inline-flex; }
+:fullscreen .ap-skip-next:not([hidden]) { display: inline-flex; }
+/* Кнопка одна за раз: видна «дальше» — кнопки отрезка нет */
+.ap-skips.is-next-always .ap-skip-next:not([hidden]) ~ .ap-skip-part,
+.is-fullscreen .ap-skip-next:not([hidden]) ~ .ap-skip-part { display: none; }
+:-webkit-full-screen .ap-skip-next:not([hidden]) ~ .ap-skip-part { display: none; }
+:fullscreen .ap-skip-next:not([hidden]) ~ .ap-skip-part { display: none; }
+.ap-skip-icon { font-size: 14px; }
+.ap-skip-icon:first-child { margin-right: 8px; }
+.ap-skip-label + .ap-skip-icon { margin-left: 8px; }
+.ap-skip:focus-visible { outline: 2px solid var(--ap-focus, #9db3cc); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .ap-skip:hover { background: var(--ap-panel-2, #2a3a4c); }
+}
+@container (max-width: 700px) {
+  .ap-skip { right: max(8px, env(safe-area-inset-right)); bottom: 70px; }
+}
+.ap-skips.is-placed .ap-skip {
+  right: max(var(--ap-skip-right), env(safe-area-inset-right)); bottom: var(--ap-skip-bottom);
+}

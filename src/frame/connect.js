@@ -22,7 +22,7 @@ const readState = (raw) => {
     quality: typeof raw.quality === "string" ? raw.quality : "",
     qualities: Array.isArray(raw.qualities) ? raw.qualities.filter((item) => typeof item === "string") : [],
     state: PLAYER_STATES.indexOf(raw.state) >= 0 ? raw.state : "idle", can,
-    version: typeof raw.version === "string" ? raw.version : "" };
+    version: typeof raw.version === "string" ? raw.version : "", panel: readPanel(raw.panel) };
 };
 
 /** Отказ кадра — ошибкой с тем же именем и code, что во встроенном режиме */
@@ -126,6 +126,7 @@ const connectFrame = (iframe) => {
     get version() { return state.version; },
     get state() { return state.state; },
     get can() { return Object.assign({}, state.can); },
+    get panel() { return readPanel(state.panel); },
   };
   FRAME_COMMANDS.forEach((name) => {
     player[name] = (...args) => { if (!dead) post({ type: "command", name, data: args }); };

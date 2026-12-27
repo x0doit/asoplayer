@@ -5,7 +5,9 @@
  * create(root, options) — плеер в элементе страницы root: разметка, панель, клавиши, восстановление показа; ответ —
  * плеер: события, команды и состояние (instance/17-api.js), destroy() — снять всё и вернуть элемент пустым.
  * frame(options) — плеер в документе кадра (dist/frame.html) и протокол к странице (frame/frame.js); connect(iframe) —
- * на странице: кадр как плеер с тем же интерфейсом (frame/connect.js).
+ * на странице: кадр как плеер с тем же интерфейсом (frame/connect.js). keys(options) — клавиши плеера, когда фокус на
+ * странице (page/keys.js); skips(box, player, options) — кнопки пропуска отрезков и «дальше» поверх видео
+ * (page/skips.js).
  * sourceType(name, spec) — свой тип источника (sources/types.js).
  *
  * Автор: Чепела Даниил Максимович.
@@ -24,5 +26,7 @@ const AsoPlayer = Object.freeze({
     return startFrame(options);
   },
   connect: (iframe) => connectFrame(iframe),
+  keys: (options) => bindKeys(options),
+  skips: (box, player, options) => mountSkips(box, player, options),
   sourceType,
 });

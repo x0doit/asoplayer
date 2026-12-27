@@ -36,6 +36,8 @@
     },
     "frame/frame.js",
     "frame/connect.js",
+    "page/keys.js",
+    "page/skips.js",
     "export.js"
   ],
   "frame": {
@@ -45,6 +47,7 @@
     "skin/01-root.css",
     "skin/02-panel.css",
     "skin/03-overlay.css",
-    "skin/04-media.css"
+    "skin/04-media.css",
+    "skin/05-skips.css"
   ]
 }

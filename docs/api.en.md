@@ -2,10 +2,11 @@
 
 [Русский](api.md)
 
-`AsoPlayer.create(root, options)` puts a player into the page element `root` and returns the player object. A page
-may hold any number of players, each with its own state. `destroy()` removes timers, listeners and hls.js and leaves
-the element empty. The player can also live in a separate document in an iframe: see "Frame mode". The code uses no
-syntax or API newer than Safari 14. Until 0.1.0 the interface may change.
+`AsoPlayer.create(root, options)` puts a player into the page element `root` and returns the player object. A page may
+hold any number of players, each with its own state. `destroy()` removes timers, listeners and hls.js and leaves the
+element empty. The player can also live in a separate document in an iframe: see "Frame mode"; skip buttons and page
+keys are in [page.en.md](page.en.md). The code uses no syntax or API newer than Safari 14. Until 0.1.0 the interface
+may change.
 
 ```html
 <link rel="stylesheet" href="asoplayer.css">
@@ -68,11 +69,13 @@ Safari has `aspect-ratio` from version 15: for Safari 14, give the block a heigh
 ## State
 
 Read-only, at the moment of asking: `time`, `duration`, `paused`, `ended`, `volume`, `muted`, `rate`, `quality`,
-`qualities` (labels), `version`, `state` and `can`.
+`qualities` (labels), `version`, `state`, `can` and `panel`.
 
 - `state`: `idle` (no video, or not played yet), `loading`, `playing`, `paused`, `recovering`, `failed`, `ended`.
 - `can`: `{seek, keys, volumeKeys, recover, pip, snapshot}`. The page turns its features on by `can`, not by the
   version number.
+- `panel`: where the controls are, `{right, bottom, height}` in px from the player's right and bottom edges, or
+  `null` when there are no controls or they are hidden. The buttons over the video follow it ([page.en.md](page.en.md)).
 
 ## Events
 
@@ -88,6 +91,7 @@ arrive right after `create()`.
 | `seeking` | `{time}` | seeking |
 | `volumechange`, `ratechange`, `qualitychange` | `{volume, muted}`, `{rate}`, `{label}` | the viewer's choice, the page may keep it |
 | `controls` | `{shown}` | whether the controls are visible: the page hides its own icons over the player with them |
+| `panelchange` | `{right, bottom, height}` or `null` | the controls moved: another player size, the narrow controls |
 | `snapshot`, `snapshoterror` | `{dataUrl, width, height, time}`, `{code, message}` | a snapshot by the player's button |
 | `contextmenu` | `{x, y}` | a right click, only with `contextmenu: "host"` |
 | `fullscreenrequest` | none | the fullscreen button, only with `fullscreen: "host"` |
@@ -172,10 +176,11 @@ grows by additions; its number changes only with a breaking change.
 
 The root is `.asoplayer`, classes are `ap-*`. Colours and the font are variables on `.asoplayer`: `--ap-media`,
 `--ap-panel`, `--ap-panel-2`, `--ap-hover`, `--ap-text`, `--ap-muted`, `--ap-brand`, `--ap-brand-hover`, `--ap-focus`,
-`--ap-ripple`, `--ap-shadow`, `--ap-font`. A player up to 700 px wide gets the narrow controls. If the buttons
-still do not fit, the speed and quality buttons get narrower first, then speed moves up next to the snapshot and
-PiP buttons (or hides if it does not fit there either), and only in the smallest player does the quality button
-disappear. Menus are never taller or wider than the player. While the recovery notice is shown, the top buttons are
-hidden: in a narrow player it would cover them. The ▶ button in the middle never covers the top buttons, the notice
-or the controls. In a low player it gets smaller, but not below 44 px; where even that does not fit, it is not
-shown: the ▶ in the controls starts the video.
+`--ap-ripple`, `--ap-shadow`, `--ap-font`. The layer of buttons over the video (`.ap-skips`, buttons `.ap-skip`) takes
+the same variables: inside the player from `.asoplayer`, on a page with an iframe from any of its ancestors. A player
+up to 700 px wide gets the narrow controls. If the buttons still do not fit, the speed and quality buttons get
+narrower first, then speed moves up next to the snapshot and PiP buttons (or hides if it does not fit there either),
+and only in the smallest player does the quality button disappear. Menus are never taller or wider than the player.
+While the recovery notice is shown, the top buttons are hidden: in a narrow player it would cover them. The ▶ button
+in the middle never covers the top buttons, the notice or the controls. In a low player it gets smaller, but not below
+44 px; where even that does not fit, it is not shown: the ▶ in the controls starts the video.

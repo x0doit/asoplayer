@@ -4,6 +4,13 @@
 
 ## Не выпущено · Unreleased
 
+- Кнопки пропуска отрезков и «дальше» поверх видео (`AsoPlayer.skips`) и клавиши плеера, когда фокус на странице
+  (`AsoPlayer.keys`), как в плеере AsoPlay. Кнопки стоят над панелью по её замеру: у плеера новое поле состояния
+  `panel` и событие `panelchange`, в режиме кадра они идут по протоколу. Значки кнопок даёт страница классами.
+- Segment skip and next buttons over the video (`AsoPlayer.skips`) and player keys while the focus is on the page
+  (`AsoPlayer.keys`), as in the AsoPlay player. The buttons sit above the controls by measurement: the player has a
+  new state field, `panel`, and a `panelchange` event, both carried over the protocol in frame mode. The page
+  provides the button icons as classes.
 - Плеер в iframe: `AsoPlayer.frame(options)` в документе кадра `dist/frame.html` и `AsoPlayer.connect(iframe)` на
   странице, с тем же интерфейсом, что у `create()` (протокол v1). Настройки кадра пишет сервер сайта, `origins`
   называет адреса сайта, на страницах которого стоит кадр. Разметка кадра стоит до скрипта: ▶ и панель видны сразу, а
