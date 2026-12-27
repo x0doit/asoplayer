@@ -1,6 +1,6 @@
 {
   "name": "asoplayer",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Видеоплеер для сайтов без зависимостей / Dependency-free web video player",
   "private": true,
   "license": "UNLICENSED",

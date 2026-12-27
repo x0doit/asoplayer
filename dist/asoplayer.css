@@ -1,0 +1,231 @@
+/*! AsoPlayer 0.1.0 | Copyright © Чепела Даниил Максимович (x0doit). All rights reserved. */
+/* skin/01-root.css */
+:where(.asoplayer) {
+  --ap-media: #05080c;
+  --ap-panel: #1b2532;
+  --ap-panel-2: #2a3a4c;
+  --ap-hover: #34475c;
+  --ap-text: #f4f7fa;
+  --ap-muted: #aab9c9;
+  --ap-brand: #5f748c;
+  --ap-brand-hover: #6d839b;
+  --ap-focus: #9db3cc;
+  --ap-ripple: rgba(255, 255, 255, .16);
+  --ap-shadow: 0 16px 40px -8px rgba(0, 0, 0, .6), 0 0 0 1px #3a4d62;
+  --ap-font: Onest, "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+.asoplayer {
+  position: relative; display: flex; overflow: hidden; background: var(--ap-media);
+  font-family: var(--ap-font); -webkit-font-smoothing: antialiased;
+}
+.asoplayer:focus { outline: none; }
+.asoplayer button { font-family: var(--ap-font); }
+.asoplayer button:focus-visible, .asoplayer input:focus-visible {
+  outline: 2px solid var(--ap-focus); outline-offset: 2px;
+}
+.asoplayer .ap-video {
+  width: 100%; height: 100%; background: var(--ap-media); object-fit: contain; touch-action: manipulation;
+}
+.asoplayer .ap-video::-webkit-media-controls-start-playback-button,
+.asoplayer .ap-video::-webkit-media-controls-overlay-play-button { display: none !important; -webkit-appearance: none; }
+.asoplayer .ap-icon { display: block; width: 18px; height: 18px; }
+.asoplayer .ap-start {
+  position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border: 0;
+  border-radius: 50%; background: var(--ap-brand); box-shadow: var(--ap-shadow); cursor: pointer;
+  display: grid; place-items: center;
+}
+.asoplayer .ap-start span {
+  display: block; width: 0; height: 0; border-top: 15px solid transparent; border-bottom: 15px solid transparent;
+  border-left: 22px solid var(--ap-text); margin-left: 6px;
+}
+.asoplayer .ap-start.is-hidden { display: none; }
+.asoplayer .ap-note {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100% - 32px));
+  box-sizing: border-box; padding: 16px 18px; border-radius: 14px; background: var(--ap-panel);
+  box-shadow: var(--ap-shadow); color: var(--ap-text); font: 400 15px/1.5 var(--ap-font); text-align: center;
+  z-index: 5;
+}
+.asoplayer .ap-note[hidden] { display: none; }
+.asoplayer .ap-corner {
+  position: absolute; right: 12px; top: 12px; display: flex; z-index: 3;
+  transition: opacity .2s, transform .2s;
+}
+.asoplayer .ap-corner > * { flex: none; }
+.asoplayer .ap-corner > :not([hidden]) ~ :not([hidden]) { margin-left: 8px; }
+.asoplayer .ap-corner.is-hidden { visibility: hidden; }
+.asoplayer .ap-shot, .asoplayer .ap-pip {
+  width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ap-panel); box-shadow: var(--ap-shadow);
+  color: var(--ap-text); display: grid; place-items: center; cursor: pointer; transition: background-color .12s;
+}
+.asoplayer .ap-shot[hidden], .asoplayer .ap-pip[hidden], .asoplayer .ap-native[hidden],
+.asoplayer .ap-corner[hidden], .asoplayer .ap-controls[hidden] { display: none; }
+.asoplayer .ap-native {
+  height: 40px; display: inline-flex; align-items: center; padding: 0 14px 0 12px; border: 0;
+  border-radius: 999px; background: var(--ap-panel); box-shadow: var(--ap-shadow); color: var(--ap-text);
+  font: 600 14px var(--ap-font); white-space: nowrap; cursor: pointer; transition: background-color .12s;
+}
+.asoplayer .ap-native .ap-icon { width: 16px; height: 16px; margin-right: 8px; }
+.asoplayer.is-playing.is-controls-hidden .ap-corner { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+.asoplayer.is-playing.is-controls-hidden { cursor: none; }
+
+/* skin/02-panel.css */
+.asoplayer .ap-controls {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center;
+  padding: 8px; border-radius: 14px; background: var(--ap-panel); box-shadow: var(--ap-shadow);
+  transition: opacity .2s, transform .2s;
+}
+.asoplayer .ap-controls > * { flex: none; }
+.asoplayer .ap-controls > * + * { margin-left: 10px; }
+.asoplayer.is-playing.is-controls-hidden .ap-controls { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.asoplayer .ap-toggle, .asoplayer .ap-fullscreen, .asoplayer .ap-mute, .asoplayer .ap-quality-btn,
+.asoplayer .ap-speed-btn {
+  height: 40px; border: 0; border-radius: 10px; color: var(--ap-text); font: 500 14px var(--ap-font); display: grid;
+  place-items: center; cursor: pointer; transition: background-color .12s;
+}
+.asoplayer .ap-toggle, .asoplayer .ap-fullscreen, .asoplayer .ap-mute { width: 44px; }
+.asoplayer .ap-toggle { width: 48px; background: var(--ap-brand); }
+.asoplayer .ap-toggle .ap-icon, .asoplayer .ap-mute .ap-icon { width: 20px; height: 20px; }
+.asoplayer .ap-icon-pause, .asoplayer.is-playing .ap-icon-play { display: none; }
+.asoplayer.is-playing .ap-icon-pause { display: block; }
+.asoplayer .ap-fullscreen { background: transparent; }
+.asoplayer .ap-icon-exit, .asoplayer.is-fullscreen .ap-icon-enter { display: none; }
+.asoplayer.is-fullscreen .ap-icon-exit { display: block; }
+.asoplayer .ap-controls .ap-seek {
+  flex: 1 1 0; min-width: 90px; margin-left: 12px; accent-color: var(--ap-brand); cursor: pointer;
+}
+.asoplayer .ap-time {
+  min-width: 92px; color: var(--ap-muted); font: 500 13px var(--ap-font); text-align: center;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.asoplayer .ap-volume { display: flex; align-items: center; min-width: 0; }
+.asoplayer .ap-mute { background: transparent; flex: 0 0 40px; width: 40px; }
+.asoplayer .ap-icon-muted, .asoplayer.is-muted .ap-icon-sound { display: none; }
+.asoplayer.is-muted .ap-icon-muted { display: block; }
+.asoplayer .ap-volume-range { width: 66px; margin-left: 8px; accent-color: var(--ap-brand); cursor: pointer; }
+.asoplayer.is-fixed-volume .ap-volume-range { display: none; }
+.asoplayer .ap-quality-wrap, .asoplayer .ap-speed-wrap { position: relative; }
+.asoplayer .ap-quality-btn {
+  width: 92px; background: var(--ap-panel-2); grid-template-columns: 1fr auto; gap: 8px; padding: 0 10px;
+  text-align: left;
+}
+.asoplayer .ap-quality-btn::after {
+  content: ""; width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid var(--ap-muted);
+}
+.asoplayer .ap-speed-btn {
+  width: 60px; background: var(--ap-panel-2); padding: 0 6px; font-variant-numeric: tabular-nums;
+}
+.asoplayer .ap-quality-menu, .asoplayer .ap-speed-menu {
+  position: absolute; right: 0; bottom: calc(100% + 8px); min-width: 120px;
+  max-height: min(234px, calc(var(--ap-player-height, 100vh) - 88px));
+  overflow: auto; padding: 4px; border-radius: 14px; background: var(--ap-panel); box-shadow: var(--ap-shadow);
+  display: none; z-index: 4;
+}
+.asoplayer .ap-quality-wrap.is-open .ap-quality-menu,
+.asoplayer .ap-speed-wrap.is-open .ap-speed-menu { display: grid; gap: 2px; }
+.asoplayer .ap-quality-menu button, .asoplayer .ap-speed-menu button {
+  height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--ap-text);
+  font: 500 14px var(--ap-font); text-align: left; padding: 0 12px; cursor: pointer;
+}
+.asoplayer .ap-quality-menu button.is-active,
+.asoplayer .ap-speed-menu button.is-active { background: var(--ap-panel-2); }
+.asoplayer .ap-quality-wrap.is-disabled, .asoplayer .ap-speed-wrap[hidden],
+.asoplayer .ap-speed-wrap.is-hidden { display: none; }
+
+/* skin/03-overlay.css */
+.asoplayer .ap-ripple {
+  position: absolute; top: 0; bottom: 0; width: 36%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; background: var(--ap-ripple); color: var(--ap-text); font: 600 15px var(--ap-font);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.asoplayer .ap-ripple.is-back { left: 0; border-radius: 0 50% 50% 0 / 0 50% 50% 0; }
+.asoplayer .ap-ripple.is-fwd { right: 0; border-radius: 50% 0 0 50% / 50% 0 0 50%; }
+.asoplayer .ap-ripple .ap-icon { width: 30px; height: 22px; margin-bottom: 6px; }
+.asoplayer .ap-ripple.is-back .ap-icon { transform: scaleX(-1); }
+.asoplayer .ap-ripple::after { content: attr(data-step); }
+.asoplayer .ap-ripple[hidden] { display: none; }
+.asoplayer .ap-tip {
+  position: absolute; z-index: 6; transform: translate(-50%, -100%); padding: 4px 8px; border-radius: 8px;
+  background: var(--ap-panel); color: var(--ap-text); font: 500 13px var(--ap-font); font-variant-numeric: tabular-nums;
+  white-space: nowrap; pointer-events: none; box-shadow: var(--ap-shadow);
+}
+.asoplayer .ap-level, .asoplayer .ap-recover {
+  position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 6; padding: 8px 14px;
+  border-radius: 12px; background: var(--ap-panel); color: var(--ap-text); font: 500 14px var(--ap-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: var(--ap-shadow);
+}
+.asoplayer .ap-tip[hidden], .asoplayer .ap-level[hidden], .asoplayer .ap-recover[hidden],
+.asoplayer.is-controls-hidden .ap-tip { display: none; }
+
+/* skin/04-media.css */
+@media (hover: hover) and (pointer: fine) {
+  .asoplayer .ap-shot:hover, .asoplayer .ap-pip:hover, .asoplayer .ap-native:hover,
+  .asoplayer .ap-corner .ap-speed-btn:hover { background: var(--ap-panel-2); }
+  .asoplayer .ap-start:hover, .asoplayer .ap-toggle:hover { background: var(--ap-brand-hover); }
+  .asoplayer .ap-fullscreen:hover, .asoplayer .ap-mute:hover, .asoplayer .ap-quality-btn:hover,
+  .asoplayer .ap-quality-menu button:hover, .asoplayer .ap-speed-btn:hover,
+  .asoplayer .ap-speed-menu button:hover { background: var(--ap-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asoplayer .ap-controls, .asoplayer .ap-corner, .asoplayer .ap-shot, .asoplayer .ap-pip,
+  .asoplayer .ap-native { transition: none; }
+}
+.asoplayer.is-narrow .ap-controls { left: 8px; right: 8px; bottom: 8px; padding: 6px; }
+.asoplayer.is-narrow .ap-controls > * + * { margin-left: 6px; }
+.asoplayer.is-narrow .ap-controls .ap-seek { min-width: 60px; margin-left: 8px; }
+.asoplayer.is-narrow .ap-toggle, .asoplayer.is-narrow .ap-fullscreen { width: 44px; height: 38px; }
+.asoplayer.is-narrow .ap-time, .asoplayer.is-narrow .ap-volume { display: none; }
+.asoplayer.is-narrow .ap-speed-btn { width: 56px; height: 38px; }
+.asoplayer.is-narrow .ap-quality-btn { width: 76px; height: 38px; padding: 0 8px; }
+.asoplayer.is-tight .ap-controls { left: 6px; right: 6px; bottom: 6px; padding: 4px; }
+.asoplayer.is-tight .ap-controls > * + * { margin-left: 4px; }
+.asoplayer.is-tight .ap-controls .ap-seek { margin-left: 6px; }
+.asoplayer.is-tight .ap-speed-btn { width: 48px; padding: 0 4px; }
+.asoplayer.is-tight .ap-quality-btn { width: 56px; grid-template-columns: 1fr; padding: 0 6px; text-align: center; }
+.asoplayer.is-tight .ap-quality-btn::after { display: none; }
+.asoplayer.is-cramped .ap-quality-wrap { display: none; }
+.asoplayer.is-cramped .ap-controls .ap-seek { min-width: 0; }
+.asoplayer .ap-corner .ap-speed-btn {
+  width: 48px; height: 40px; border-radius: 999px; background: var(--ap-panel); box-shadow: var(--ap-shadow);
+}
+.asoplayer .ap-corner .ap-speed-menu {
+  top: calc(100% + 8px); bottom: auto; max-height: min(234px, calc(var(--ap-player-height, 100vh) - 72px));
+}
+.asoplayer.is-own-screen .ap-controls { left: 12px; right: 12px; bottom: 12px; }
+
+/* skin/05-skips.css */
+.ap-skips {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; container-type: inline-size;
+  pointer-events: none;
+}
+.asoplayer .ap-skips { z-index: 3; }
+.ap-skip {
+  position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: 80px; display: none; align-items: center;
+  height: 40px; margin: 0; padding: 0 16px; border: 0; border-radius: 999px; background: var(--ap-panel, #1b2532);
+  box-shadow: var(--ap-shadow, 0 16px 40px -8px rgba(0, 0, 0, .6), 0 0 0 1px #3a4d62); color: var(--ap-text, #f4f7fa);
+  font: 600 14px/1 var(--ap-font, Onest, "Segoe UI", system-ui, -apple-system, sans-serif); white-space: nowrap;
+  cursor: pointer; pointer-events: auto;
+}
+.ap-skip-part:not([hidden]), .ap-skips.is-next-always .ap-skip-next:not([hidden]),
+.is-fullscreen .ap-skip-next:not([hidden]) { display: inline-flex; }
+/* Отдельными правилами: браузер без такого псевдокласса выбросил бы весь список, а с ним и кнопку отрезка */
+:-webkit-full-screen .ap-skip-next:not([hidden]) { display: inline-flex; }
+:fullscreen .ap-skip-next:not([hidden]) { display: inline-flex; }
+/* Кнопка одна за раз: видна «дальше» — кнопки отрезка нет */
+.ap-skips.is-next-always .ap-skip-next:not([hidden]) ~ .ap-skip-part,
+.is-fullscreen .ap-skip-next:not([hidden]) ~ .ap-skip-part { display: none; }
+:-webkit-full-screen .ap-skip-next:not([hidden]) ~ .ap-skip-part { display: none; }
+:fullscreen .ap-skip-next:not([hidden]) ~ .ap-skip-part { display: none; }
+.ap-skip-icon { font-size: 14px; }
+.ap-skip-icon:first-child { margin-right: 8px; }
+.ap-skip-label + .ap-skip-icon { margin-left: 8px; }
+.ap-skip:focus-visible { outline: 2px solid var(--ap-focus, #9db3cc); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .ap-skip:hover { background: var(--ap-panel-2, #2a3a4c); }
+}
+@container (max-width: 700px) {
+  .ap-skip { right: max(8px, env(safe-area-inset-right)); bottom: 70px; }
+}
+.ap-skips.is-placed .ap-skip {
+  right: max(var(--ap-skip-right), env(safe-area-inset-right)); bottom: var(--ap-skip-bottom);
+}

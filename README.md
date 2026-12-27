@@ -9,14 +9,14 @@
 
 ### Статус
 
-В разработке, выпусков ещё нет. Первый выпуск, 0.1.0: плеер AsoPlay один к одному и программный интерфейс к нему. Уже
-есть плеер на странице: `AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и своими
-типами источников, плеер в iframe (`AsoPlayer.frame` в документе `dist/frame.html` и `AsoPlayer.connect` на странице),
-кнопки пропуска отрезков (`AsoPlayer.skips`) и клавиши страницы (`AsoPlayer.keys`). Справочник:
-[docs/api.md](docs/api.md), виджеты страницы: [docs/page.md](docs/page.md). Все части 0.1.0 и проверки к ним уже
-есть; до выпуска интерфейс ещё может меняться.
+0.1.0, первый выпуск, пока пре-релиз: плеер AsoPlay один к одному и программный интерфейс к нему. Плеер на странице:
+`AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и своими типами источников; плеер в
+iframe (`AsoPlayer.frame` в документе `dist/frame.html` и `AsoPlayer.connect` на странице); кнопки пропуска отрезков
+(`AsoPlayer.skips`) и клавиши страницы (`AsoPlayer.keys`). Справочник: [docs/api.md](docs/api.md), виджеты страницы:
+[docs/page.md](docs/page.md). Версии по semver: пока версия 0.x, ломающее изменение поднимает вторую цифру и описано в
+[CHANGELOG](CHANGELOG.md).
 
-### Что будет в 0.1.0
+### Что умеет
 
 - Видео из файлов и HLS; hls.js подгружается с адреса сайта только там, где браузер не играет HLS сам.
 - Своя панель: пуск, перемотка с подсказкой времени, громкость, качество, скорость, картинка в картинке, полный экран,
@@ -62,10 +62,10 @@ npm run build   # сборка в dist/
 | `dist/asoplayer.js` | ES-модуль: `import { AsoPlayer } from "./asoplayer.js"` |
 | `dist/asoplayer.global.js` | обычный скрипт: глобальное имя `AsoPlayer` |
 | `dist/asoplayer.css` | вид плеера; цвета и шрифт меняются переменными `--ap-*` на `.asoplayer` |
-| `dist/frame.html` | документ плеера для iframe, с 0.1.0 |
+| `dist/frame.html` | документ плеера для iframe |
 
-Папки `dist/` в репозитории пока нет: она появится с выпуском 0.1.0 и дальше будет меняться только коммитами выпусков.
-До него соберите плеер сами: `npm run build`.
+Папка `dist/` в репозитории: готовая сборка выпуска, она меняется только коммитами выпусков. Положите эти файлы на свой
+сайт; `npm run build` собирает из исходников ровно те же файлы.
 
 ### Устройство
 
@@ -101,15 +101,14 @@ player of the AsoPlay site, extracted into a library so that any site can use it
 
 ### Status
 
-In development, no releases yet. The first release, 0.1.0, is the AsoPlay player as it is plus a programmatic
-interface to it. The player on a page is already here: `AsoPlayer.create(root, options)` with options, commands,
-state, events and custom source types, and so are the player in an iframe (`AsoPlayer.frame` in the `dist/frame.html`
-document and `AsoPlayer.connect` on the page), segment skip buttons (`AsoPlayer.skips`) and page keys
-(`AsoPlayer.keys`). See the reference in [docs/api.en.md](docs/api.en.md) and the page widgets in
-[docs/page.en.md](docs/page.en.md). All parts of 0.1.0 and their checks are here; until the release the interface
-may change.
+0.1.0, the first release, for now a pre-release: the AsoPlay player as it is plus a programmatic interface to it. The
+player on a page: `AsoPlayer.create(root, options)` with options, commands, state, events and custom source types; the
+player in an iframe (`AsoPlayer.frame` in the `dist/frame.html` document and `AsoPlayer.connect` on the page); segment
+skip buttons (`AsoPlayer.skips`) and page keys (`AsoPlayer.keys`). See the reference in [docs/api.en.md](docs/api.en.md)
+and the page widgets in [docs/page.en.md](docs/page.en.md). Versions follow semver: while the version is 0.x, a breaking
+change bumps the second number and is described in the [changelog](CHANGELOG.md).
 
-### Coming in 0.1.0
+### What it does
 
 - Video from files and HLS; hls.js is loaded from the site's own address only where the browser cannot play HLS itself.
 - Its own controls: play, seeking with a time tip, volume, quality, speed, picture-in-picture, fullscreen, a frame
@@ -156,10 +155,10 @@ the version comes from `package.json`, line endings are LF: the build is byte-id
 | `dist/asoplayer.js` | ES module: `import { AsoPlayer } from "./asoplayer.js"` |
 | `dist/asoplayer.global.js` | classic script: the global name `AsoPlayer` |
 | `dist/asoplayer.css` | the player's look; colours and font are `--ap-*` variables on `.asoplayer` |
-| `dist/frame.html` | the player document for an iframe, from 0.1.0 |
+| `dist/frame.html` | the player document for an iframe |
 
-There is no `dist/` folder in the repository yet: it arrives with the 0.1.0 release and from then on changes with
-release commits only. Until then, build the player yourself with `npm run build`.
+The `dist/` folder in the repository holds the release build and changes with release commits only. Put these files on
+your site; `npm run build` produces exactly the same files from the sources.
 
 ### Layout
 

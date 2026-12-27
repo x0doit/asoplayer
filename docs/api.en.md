@@ -5,8 +5,8 @@
 `AsoPlayer.create(root, options)` puts a player into the page element `root` and returns the player object. A page may
 hold any number of players, each with its own state. `destroy()` removes timers, listeners and hls.js and leaves the
 element empty. The player can also live in a separate document in an iframe: see "Frame mode"; skip buttons and page
-keys are in [page.en.md](page.en.md). The code uses no syntax or API newer than Safari 14. Until 0.1.0 the interface
-may change.
+keys are in [page.en.md](page.en.md). The code uses no syntax or API newer than Safari 14. Versions follow semver: while
+the version is 0.x, a breaking change bumps the second number.
 
 ```html
 <link rel="stylesheet" href="asoplayer.css">
