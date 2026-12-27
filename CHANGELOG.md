@@ -4,6 +4,15 @@
 
 ## Не выпущено · Unreleased
 
+- Узкий плеер: панель всегда в один ряд и не вылезает за край. Не помещается: кнопки скорости и качества уже,
+  поля и зазоры меньше; дальше скорость уходит наверх к снимку и PiP; в самом маленьком плеере нет кнопки качества.
+  Меню не шире плеера, сверху меню скорости открывается вниз. Пока видна плашка восстановления, кнопок сверху нет.
+  Зазоры панели и кнопок сверху сделаны отступами: в Safari 14.0 нет gap во flex.
+- Narrow player: the controls always stay in one row and never go past the edge. When they do not fit, the speed and
+  quality buttons get narrower and the spacing smaller; next, speed moves up next to the snapshot and PiP buttons; the
+  smallest player has no quality button. Menus are never wider than the player, and at the top the speed menu opens
+  downward. While the recovery notice is shown, the top buttons are hidden. Spacing in the controls and between the
+  top buttons uses margins: Safari 14.0 has no gap in flexbox.
 - Интерфейс плеера: команды (`play()` промисом, `pause`, `seek`, `setVolume`, `setMuted`, `setRate`,
   `setQuality`, `setSources`, `snapshot()`, полный экран, картинка в картинке, `press`), состояние только для
   чтения (`time`, `duration`, `state`, `can` и другие), новые события (`playing`, `waiting`, `durationchange`,

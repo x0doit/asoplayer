@@ -70,12 +70,15 @@
     try { video.webkitEnterFullscreen(); } catch (_) {}  // метаданных ещё нет — Safari откажет, панель останется
     showControls();
   });
-  // Узкий плеер (до 700 px: без времени и громкости), высота меню и их столбцы — по размеру корня: кадр брал их у
-  // своего окна, а плеер на странице — лишь её часть
+  // Узкий плеер (до 700 px: без времени и громкости), шаги тесной панели (часть 3), высота меню и их столбцы — по
+  // размеру корня: кадр брал их у своего окна, а плеер на странице — лишь её часть. Высота — и углу: туда уходит
+  // скорость
   if (typeof ResizeObserver === "function") {
     const sized = new ResizeObserver(() => {
       root.classList.toggle("is-narrow", root.clientWidth <= 700);
       controls.style.setProperty("--ap-player-height", root.clientHeight + "px");
+      corner.style.setProperty("--ap-player-height", root.clientHeight + "px");
+      fitPanel();
       fitMenu(qualityMenu);
       fitMenu(speedMenu);
     });

@@ -1,6 +1,7 @@
 /*
  * Вид, часть 1: переменные, корень, видео, ▶, плашка-сообщение и кнопки в углу сверху (системный плеер iPhone,
- * картинка в картинке, снимок: спрятанная кнопка места не держит). Переменные по умолчанию стоят на
+ * картинка в картинке, снимок: спрятанная кнопка места не держит; зазор — отступом между видимыми, gap во flex в
+ * Safari 14.0 нет; под плашкой восстановления угол не виден, .is-hidden). Переменные по умолчанию стоят на
  * :where(.asoplayer) с нулевым весом: сайт задаёт свои на .asoplayer — например, --ap-brand: var(--brand).
  *
  * Автор: Чепела Даниил Максимович.
@@ -53,9 +54,12 @@
 }
 .asoplayer .ap-note[hidden] { display: none; }
 .asoplayer .ap-corner {
-  position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; z-index: 3;
+  position: absolute; right: 12px; top: 12px; display: flex; z-index: 3;
   transition: opacity .2s, transform .2s;
 }
+.asoplayer .ap-corner > * { flex: none; }
+.asoplayer .ap-corner > :not([hidden]) ~ :not([hidden]) { margin-left: 8px; }
+.asoplayer .ap-corner.is-hidden { visibility: hidden; }
 .asoplayer .ap-shot, .asoplayer .ap-pip {
   width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ap-panel); box-shadow: var(--ap-shadow);
   color: var(--ap-text); display: grid; place-items: center; cursor: pointer; transition: background-color .12s;

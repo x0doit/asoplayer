@@ -95,7 +95,10 @@
     el.note.textContent = on ? t.unsupported : "";
     el.note.hidden = !on;
     controls.hidden = corner.hidden = on;
-    if (!on) return;
+    if (!on) {
+      fitPanel();  // панель снова видна: место под кнопки считается заново (часть 3)
+      return;
+    }
     hideStart();
     emit("failed", { reason: "unsupported", played: false });
   };

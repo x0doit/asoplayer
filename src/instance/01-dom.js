@@ -27,7 +27,7 @@
   };
   // Классы состояния корня — их снимает destroy()
   const STATES = ["is-playing", "is-controls-hidden", "is-muted", "is-fixed-volume", "is-own-screen", "is-fullscreen",
-    "is-narrow"];
+    "is-narrow", "is-tight", "is-cramped"];
   const el = mount(root, t);
   const { video, start, corner, shot, controls, toggle, seek, mute, volumeRange, qualityWrap, qualityBtn, qualityMenu,
     fullscreen, pip, native, ripple, speedWrap, speedBtn, speedMenu } = el;

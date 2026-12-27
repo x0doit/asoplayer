@@ -14,6 +14,7 @@
   const renderQuality = () => {
     qualityMenu.textContent = "";
     qualityWrap.classList.toggle("is-disabled", !sources.length);
+    fitPanel();  // часть 3: без источника кнопки качества нет — панели места больше
     if (!sources.length) return;
     const current = sources[currentQuality];
     qualityBtn.textContent = current && current.label ? current.label : t.auto;

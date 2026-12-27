@@ -1,13 +1,16 @@
 /*
  * Вид, часть 4: наведение мышью, без анимаций по просьбе системы, узкий плеер (.is-narrow — корень до 700 px, его
- * ставит экземпляр, часть 7: без времени и громкости, кнопки уже). Эта часть — последняя: её правила главнее прежних
- * того же веса; отступ панели на своём экране страницы — 12 px и в узком плеере.
+ * ставит экземпляр, часть 7: без времени и громкости, кнопки уже); тесный (.is-tight — кнопки скорости и качества
+ * уже, поля и зазоры меньше; .is-cramped — без кнопки качества, полосе сколько осталось) и скорость в углу — шаги
+ * экземпляра, часть 3: меню скорости там открывается вниз. Эта часть — последняя: её правила главнее прежних того же
+ * веса; отступ панели на своём экране страницы — 12 px и в узком плеере.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
  */
 @media (hover: hover) and (pointer: fine) {
-  .asoplayer .ap-shot:hover, .asoplayer .ap-pip:hover, .asoplayer .ap-native:hover { background: var(--ap-panel-2); }
+  .asoplayer .ap-shot:hover, .asoplayer .ap-pip:hover, .asoplayer .ap-native:hover,
+  .asoplayer .ap-corner .ap-speed-btn:hover { background: var(--ap-panel-2); }
   .asoplayer .ap-start:hover, .asoplayer .ap-toggle:hover { background: var(--ap-brand-hover); }
   .asoplayer .ap-fullscreen:hover, .asoplayer .ap-mute:hover, .asoplayer .ap-quality-btn:hover,
   .asoplayer .ap-quality-menu button:hover, .asoplayer .ap-speed-btn:hover,
@@ -17,10 +20,25 @@
   .asoplayer .ap-controls, .asoplayer .ap-corner, .asoplayer .ap-shot, .asoplayer .ap-pip,
   .asoplayer .ap-native { transition: none; }
 }
-.asoplayer.is-narrow .ap-controls { left: 8px; right: 8px; bottom: 8px; gap: 6px; padding: 6px; }
-.asoplayer.is-narrow .ap-controls .ap-seek { min-width: 60px; }
+.asoplayer.is-narrow .ap-controls { left: 8px; right: 8px; bottom: 8px; padding: 6px; }
+.asoplayer.is-narrow .ap-controls > * + * { margin-left: 6px; }
+.asoplayer.is-narrow .ap-controls .ap-seek { min-width: 60px; margin-left: 8px; }
 .asoplayer.is-narrow .ap-toggle, .asoplayer.is-narrow .ap-fullscreen { width: 44px; height: 38px; }
 .asoplayer.is-narrow .ap-time, .asoplayer.is-narrow .ap-volume { display: none; }
 .asoplayer.is-narrow .ap-speed-btn { width: 56px; height: 38px; }
 .asoplayer.is-narrow .ap-quality-btn { width: 76px; height: 38px; padding: 0 8px; }
+.asoplayer.is-tight .ap-controls { left: 6px; right: 6px; bottom: 6px; padding: 4px; }
+.asoplayer.is-tight .ap-controls > * + * { margin-left: 4px; }
+.asoplayer.is-tight .ap-controls .ap-seek { margin-left: 6px; }
+.asoplayer.is-tight .ap-speed-btn { width: 48px; padding: 0 4px; }
+.asoplayer.is-tight .ap-quality-btn { width: 56px; grid-template-columns: 1fr; padding: 0 6px; text-align: center; }
+.asoplayer.is-tight .ap-quality-btn::after { display: none; }
+.asoplayer.is-cramped .ap-quality-wrap { display: none; }
+.asoplayer.is-cramped .ap-controls .ap-seek { min-width: 0; }
+.asoplayer .ap-corner .ap-speed-btn {
+  width: 48px; height: 40px; border-radius: 999px; background: var(--ap-panel); box-shadow: var(--ap-shadow);
+}
+.asoplayer .ap-corner .ap-speed-menu {
+  top: calc(100% + 8px); bottom: auto; max-height: min(234px, calc(var(--ap-player-height, 100vh) - 72px));
+}
 .asoplayer.is-own-screen .ap-controls { left: 12px; right: 12px; bottom: 12px; }

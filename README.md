@@ -38,6 +38,9 @@
 </script>
 ```
 
+В Safari `aspect-ratio` есть с 15-й версии: для Safari 14 задайте блоку высоту сами, например
+`height: 360px`.
+
 ### Сборка и проверки
 
 Нужен Node.js 22 или новее, зависимостей нет.
@@ -120,6 +123,9 @@ The code uses no syntax or API newer than Safari 14.
   player.on("ended", () => { /* the next video */ });
 </script>
 ```
+
+Safari has `aspect-ratio` from version 15: for Safari 14, give the block a height yourself, for example
+`height: 360px`.
 
 ### Build and checks
 

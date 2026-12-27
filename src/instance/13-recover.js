@@ -27,7 +27,12 @@
   let attempts = 0, decodeRetried = false, pending = null, started = false, shown = false, recovery = false;
   let progressAt = performance.now(), restoreStarted = 0, healthySince = 0, retryTimer = 0, rate = video.playbackRate;
   let waitingOnline = false, waitingServer = false, reloadAsked = false, refused = false;
-  const plate = (text) => { recoverPlate.textContent = text; recoverPlate.hidden = !text; };
+  // Плашка сверху посередине; кнопки угла под ней не видны — в узком плеере она легла бы на них
+  const plate = (text) => {
+    recoverPlate.textContent = text;
+    recoverPlate.hidden = !text;
+    corner.classList.toggle("is-hidden", !!text);
+  };
   const recovering = (reason) => {
     recovery = true;
     emit("recovering", { reason, attempt: attempts });

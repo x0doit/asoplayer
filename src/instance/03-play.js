@@ -2,8 +2,9 @@
  * Экземпляр, часть 3: пуск и пауза, ▶ поверх видео, панель (видна, пока видео стоит; идёт — прячется через 4 с
  * покоя; без своих кнопок — не прячется). startPlay — пуск для хозяина (play(), часть 17): ответ — промис, отказ
  * браузера без нажатия зрителя — его отказ, на видео — ▶; tryPlay — то же для своих кнопок, отказ уже показан ▶.
- * Меню качества и скорости не выше плеера: что не влезло в столбец, уходит в соседние (fitMenu) — полосы прокрутки
- * на iPhone не видно, и нижний пункт пропадал.
+ * Меню качества и скорости не выше плеера: что не влезло в столбец, уходит в соседние, пока меню не шире плеера
+ * (fitMenu) — полосы прокрутки на iPhone не видно, и нижний пункт пропадал. Панель — в один ряд и без вылета за край
+ * (fitPanel): узкому плееру сначала кнопки уже, потом скорость в угол, последним — без кнопки качества.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -26,9 +27,44 @@
   const menuOpen = () => qualityWrap.classList.contains("is-open") || speedWrap.classList.contains("is-open");
   const fitMenu = (menu) => {
     menu.style.gridTemplateColumns = "";
+    const edge = root.getBoundingClientRect().left + 4;
     for (let columns = 2; columns <= menu.children.length && menu.scrollHeight > menu.clientHeight + 1; columns++) {
       menu.style.gridTemplateColumns = "repeat(" + columns + ", auto)";
+      if (menu.getBoundingClientRect().left < edge) {  // шире плеера: столбцом меньше, остальное — прокруткой
+        menu.style.gridTemplateColumns = columns > 2 ? "repeat(" + (columns - 1) + ", auto)" : "";
+        return;
+      }
     }
+  };
+  // Вылезает ли панель за поля: «Во весь экран» — последняя кнопка, она не прячется. scrollWidth тут не годится:
+  // Chrome не считает в нём правое поле панели
+  const panelOver = () => {
+    const pad = parseFloat(doc.defaultView.getComputedStyle(controls).paddingRight) || 0;
+    return fullscreen.getBoundingClientRect().right > controls.getBoundingClientRect().right - pad + 0.5;
+  };
+  const cornerOver = () => corner.scrollWidth > corner.clientWidth + 1 || corner.offsetLeft < 8;
+  // Шаги, пока панель не влезет: кнопки и отступы уже (.is-tight); скорость — в угол к снимку и PiP, а не влезает
+  // и там — прячется; последнее — без кнопки качества, полосе — сколько осталось (.is-cramped). Каждый раз с начала:
+  // плеер мог стать шире
+  const fitPanel = () => {
+    if (bare) return;
+    root.classList.remove("is-tight", "is-cramped");
+    speedWrap.classList.remove("is-hidden");
+    if (speedWrap.parentNode !== controls) controls.insertBefore(speedWrap, qualityWrap);
+    if (!controls.offsetWidth || !panelOver()) return;  // панели не видно (плеер скрыт) — мерить нечего
+    root.classList.add("is-tight");
+    if (!panelOver()) return;
+    if (!speedWrap.hidden) {
+      corner.appendChild(speedWrap);
+      if (cornerOver()) {
+        controls.insertBefore(speedWrap, qualityWrap);
+        speedWrap.classList.add("is-hidden");
+        speedWrap.classList.remove("is-open");
+      }
+    }
+    if (!panelOver()) return;
+    root.classList.add("is-cramped");
+    qualityWrap.classList.remove("is-open");
   };
   const scheduleControlsHide = (delay = 4000) => {
     clearTimeout(controlsTimer);

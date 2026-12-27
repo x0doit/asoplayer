@@ -19,6 +19,9 @@ the element empty. The code uses no syntax or API newer than Safari 14. Until 0.
 </script>
 ```
 
+Safari has `aspect-ratio` from version 15: for Safari 14, give the block a height yourself, for example
+`height: 360px`.
+
 ## Options
 
 | Key | What | Default |
@@ -125,5 +128,9 @@ the same gesture: otherwise an iPhone will not allow sound.
 
 The root is `.asoplayer`, classes are `ap-*`. Colours and the font are variables on `.asoplayer`: `--ap-media`,
 `--ap-panel`, `--ap-panel-2`, `--ap-hover`, `--ap-text`, `--ap-muted`, `--ap-brand`, `--ap-brand-hover`, `--ap-focus`,
-`--ap-ripple`, `--ap-shadow`, `--ap-font`. A player up to 700 px wide gets the narrow controls; menus are never taller
-than the player.
+`--ap-ripple`, `--ap-shadow`, `--ap-font`. A player up to 700 px wide gets the narrow controls. If the buttons
+still do not fit, the speed and quality buttons get narrower first, then speed moves up next to the snapshot and
+PiP buttons (or hides if it does not fit there either), and only in the smallest player does the quality button
+disappear. Menus are never taller or wider
+than the player. While the recovery notice is shown, the top buttons are hidden: in a narrow player it would cover
+them.
