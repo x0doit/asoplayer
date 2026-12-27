@@ -1,12 +1,14 @@
 /*
- * Экземпляр, часть 1: жизнь и события, словарь, разметка в корне и её элементы, источники и путь показа HLS, общее
- * состояние, destroy(). Все части экземпляра — тело одной функции createInstance(root, options) (src/manifest.json),
- * у каждого плеера своё состояние. Таймеры экземпляра — те же setTimeout, setInterval и clearTimeout, но через life:
- * destroy() снимает их все; слушатели корня, документа, окна и видео — через on() по той же причине. Кнопки меню
- * качества и скорости пересоздаются и уходят вместе с разметкой — их слушатели прямо на них (части 5 и 10).
+ * Экземпляр, часть 1: жизнь и события, словарь, разметка в корне и её элементы, источники, общее состояние,
+ * destroy(). Все части экземпляра — тело одной функции createInstance(root, options) (src/manifest.json), у каждого
+ * плеера своё состояние. Таймеры экземпляра — те же setTimeout, setInterval и clearTimeout, но через life: destroy()
+ * снимает их все; слушатели корня, документа, окна и видео — через on() по той же причине. Кнопки меню качества и
+ * скорости пересоздаются и уходят вместе с разметкой — их слушатели прямо на них (части 5 и 10).
  * События, сказанные до конца create(), хозяин получает сразу после него — подписаться раньше он не может.
- * Поток HLS, который браузер сам не играет (Firefox, Chrome и Edge без своего HLS), играет hls.js с адреса хозяина
- * (options.hls.url, часть 14); нет адреса или MSE — надпись, что поток здесь не сыграть, и больше ничего.
+ * controls: false — без своих кнопок: только видео, плашки и события (нажатия, клавиши и панель — у хозяина).
+ * crossorigin — только по настройке: с ним видео с чужого адреса без заголовков CORS не играет вовсе, без него снимок
+ * такого кадра отвечает not_allowed (часть 12). Источник берётся, если его тип есть и здесь играет (sources/types.js);
+ * не сыграть ни один — надпись вместо ▶ и панели, хозяину failed (unsupported, часть 18).
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -24,11 +26,17 @@
     else queued.push([name, data]);
   };
   // Классы состояния корня — их снимает destroy()
-  const STATES = ["is-playing", "is-controls-hidden", "is-muted", "is-fixed-volume", "is-own-screen", "is-narrow"];
+  const STATES = ["is-playing", "is-controls-hidden", "is-muted", "is-fixed-volume", "is-own-screen", "is-fullscreen",
+    "is-narrow"];
   const el = mount(root, t);
-  const { video, start, shot, controls, toggle, seek, mute, volumeRange, qualityWrap, qualityBtn, qualityMenu,
+  const { video, start, corner, shot, controls, toggle, seek, mute, volumeRange, qualityWrap, qualityBtn, qualityMenu,
     fullscreen, pip, native, ripple, speedWrap, speedBtn, speedMenu } = el;
   const timeText = el.time;
+  const bare = options.controls === false;
+  if (bare) [corner, start, ripple, controls, el.tip, el.level].forEach((node) => node.remove());
+  if (options.crossorigin === "anonymous" || options.crossorigin === "use-credentials") {
+    video.setAttribute("crossorigin", options.crossorigin);
+  }
   const destroy = () => {
     if (dead) return;
     dead = true;
@@ -41,37 +49,27 @@
     } catch (_) {}
     unmount(root, STATES);
   };
-  const player = { on: events.on, once: events.once, off: events.off, destroy };
-  // Источники: [{url, label, type, backup}] — качества, первый стартовый; type — file или hls (нет — по адресу: путь
-  // .m3u8 — hls); backup — запасной адрес (часть 15). Объекты хозяина не меняются: у экземпляра свои копии
+  // Источники: [{url, label, type, backup}] — качества, первый стартовый; type — имя типа (нет — по адресу: путь
+  // .m3u8 — hls, иначе file); backup — запасной адрес (часть 15). Объекты хозяина не меняются: у экземпляра свои копии,
+  // kind — тип источника
   const text = (value) => (typeof value === "string" ? value : "");
-  const hlsPath = (url) => {
-    try { return new URL(url, doc.baseURI).pathname.toLowerCase().endsWith(".m3u8"); } catch (_) { return false; }
+  const listed = (list) => (Array.isArray(list) ? list : [])
+    .filter((item) => item && typeof item.url === "string" && item.url);
+  const playable = (item) => {
+    try { return item.kind.supported(item, video, options) !== false; } catch (_) { return false; }
   };
-  const sources = (Array.isArray(options.sources) ? options.sources : [])
-    .filter((item) => item && typeof item.url === "string" && item.url)
-    .map((item) => ({ url: item.url, label: text(item.label), backup: text(item.backup),
-      hls: item.type === "hls" || (item.type !== "file" && hlsPath(item.url)) }));
+  const pick = (list) => listed(list).map((item) => {
+    const source = { url: item.url, label: text(item.label), backup: text(item.backup), type: text(item.type) };
+    source.kind = typeOf(source);
+    return source;
+  }).filter((item) => item.kind && playable(item));
+  const sources = pick(options.sources);
   if (typeof options.poster === "string" && options.poster) video.poster = options.poster;
-  // hls.js с адреса хозяина играет, где есть MSE с H.264 и AAC, — так же проверяет и Hls.isSupported()
-  const hlsSrc = options.hls && typeof options.hls.url === "string" ? options.hls.url : "";
-  const hlsCan = () => {
-    const mse = window.MediaSource || window.ManagedMediaSource;
-    return !!(hlsSrc && mse && mse.isTypeSupported && mse.isTypeSupported('video/mp4; codecs="avc1.42E01E,mp4a.40.2"'));
-  };
-  const viaHls = sources.length > 0 && sources.every((item) => item.hls)
-    && !video.canPlayType("application/vnd.apple.mpegurl");
-  if (viaHls && !hlsCan()) {
-    el.note.textContent = t.unsupported;
-    el.note.hidden = false;
-    start.classList.add("is-hidden");
-    controls.hidden = true;
-    shot.hidden = true;
-    return player;
-  }
   let controlsTimer = 0;
   let seeking = false;
   let currentQuality = 0;
+  // Поток здесь не сыграть (часть 18): надпись вместо ▶ и панели
+  let unsupported = false;
   // Показ восстанавливается (часть 13): позиция ещё не вернулась — время и прогресс хозяину не идут
   let restoring = false;
   // Зритель хочет показ: его ставят ▶ и пауза зрителя (часть 3), а не пауза браузера после сбоя (часть 13)

@@ -1,11 +1,16 @@
 /*
  * Экземпляр, часть 3: пуск и пауза, ▶ поверх видео, панель (видна, пока видео стоит; идёт — прячется через 4 с
- * покоя).
+ * покоя; без своих кнопок — не прячется). startPlay — пуск для хозяина (play(), часть 17): ответ — промис, отказ
+ * браузера без нажатия зрителя — его отказ, на видео — ▶; tryPlay — то же для своих кнопок, отказ уже показан ▶.
+ * Меню качества и скорости не выше плеера: что не влезло в столбец, уходит в соседние (fitMenu) — полосы прокрутки
+ * на iPhone не видно, и нижний пункт пропадал.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
  */
-  const showStart = () => { if (video.paused && !video.ended && !restoring) start.classList.remove("is-hidden"); };
+  const showStart = () => {
+    if (video.paused && !video.ended && !restoring && !unsupported) start.classList.remove("is-hidden");
+  };
   const hideStart = () => start.classList.add("is-hidden");
   const syncToggle = () => {
     // Text glyphs like U+25B6 render as colour emoji on phones; the icons are SVG.
@@ -19,9 +24,15 @@
   };
   // Открыто меню качества или скорости (части 5 и 10): панель не прячется, клавиши плеера молчат
   const menuOpen = () => qualityWrap.classList.contains("is-open") || speedWrap.classList.contains("is-open");
+  const fitMenu = (menu) => {
+    menu.style.gridTemplateColumns = "";
+    for (let columns = 2; columns <= menu.children.length && menu.scrollHeight > menu.clientHeight + 1; columns++) {
+      menu.style.gridTemplateColumns = "repeat(" + columns + ", auto)";
+    }
+  };
   const scheduleControlsHide = (delay = 4000) => {
     clearTimeout(controlsTimer);
-    if (!video.paused && !video.ended) {
+    if (!bare && !video.paused && !video.ended) {
       controlsTimer = setTimeout(() => {
         if (!video.paused && !video.ended && !menuOpen()) {
           root.classList.add("is-controls-hidden");
@@ -33,18 +44,25 @@
     root.classList.remove("is-controls-hidden");
     scheduleControlsHide();
   };
-  const tryPlay = () => {
-    if (playAfterRefusal()) return;  // часть 16: после отказа ▶, пробел и клик по видео — это «Продолжить»
+  const startPlay = () => {
+    if (playAfterRefusal()) return Promise.resolve();  // часть 16: после отказа ▶, пробел и клик — «Продолжить»
+    if (!sources.length) return Promise.reject(new DOMException("AsoPlayer: nothing to play", "NotSupportedError"));
     wantPlay = true;
     hideStart();
     if (restoring) {  // пустит часть 13, когда позиция вернётся; ждём хозяина — ему тоже (часть 16)
       wished();
-      return syncToggle();
+      syncToggle();
+      return Promise.resolve();
     }
     const p = video.play();
-    if (p && typeof p.catch === "function") p.catch(showStart);
     scheduleControlsHide();
+    if (!p || typeof p.then !== "function") return Promise.resolve();
+    return p.catch((err) => {
+      showStart();
+      throw err;
+    });
   };
+  const tryPlay = () => { startPlay().catch(() => {}); };
   const togglePlay = () => {
     // Пока показ восстанавливается (часть 13), видео на паузе браузера: решает желание зрителя, а не video.paused
     if (restoring ? !wantPlay : video.paused || video.ended) tryPlay();
@@ -56,3 +74,5 @@
     }
     showControls();
   };
+  // Пауза по слову хозяина (pause(), часть 17) — та же пауза зрителя
+  const pauseNow = () => { if (restoring ? wantPlay : !video.paused) togglePlay(); };

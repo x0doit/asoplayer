@@ -1,6 +1,7 @@
 /*
  * Экземпляр, часть 4: громкость и звук — кнопка и ползунок в панели, клавиша M (часть 8). Начальные громкость и звук —
- * из настроек (volume от 0 до 1, muted): хранит выбор зрителя хозяин, по событию volumechange (часть 6).
+ * из настроек (volume от 0 до 1, muted): хранит выбор зрителя хозяин, по событию volumechange (часть 6). Команды
+ * хозяина setVolume и setMuted (часть 17) — как у видео: громкость и звук друг друга не трогают.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -18,6 +19,16 @@
     if (!video.muted && video.volume <= 0) video.volume = 0.75;
     syncVolume();
     showControls();
+  };
+  const setVolume = (value) => {
+    const volume = Number(value);
+    if (!Number.isFinite(volume)) return;
+    video.volume = Math.min(1, Math.max(0, volume));
+    syncVolume();
+  };
+  const setMuted = (muted) => {
+    video.muted = !!muted;
+    syncVolume();
   };
   on(mute, "click", toggleMute);
   on(volumeRange, "input", () => {

@@ -9,8 +9,11 @@
  * попытки не тратятся — ждём online. Позиция — последняя секунда показа или точка перемотки, и во время
  * восстановления (часть 2, seekVideo); пошло само, пока ждём попытку или хозяина, — их нет. Пауза зрителя остаётся
  * паузой, пауза браузера после сбоя — нет. Пока показ не вернулся, время хозяину не идёт; звук, скорость и качество
- * остаются. Источник ставит setSource (часть 14): свой плеер браузера или hls.js, сбои hls.js приходят сюда же.
- * Источник с запасным адресом до первого показа вместо попытки переходит на него (часть 15).
+ * остаются. Источник ставит часть 14 через его тип, сбои типа приходят сюда же. Источник с запасным адресом до
+ * первого показа вместо попытки переходит на него (часть 15).
+ * Хозяину: recovering {reason, attempt} — плашка встала или пошла новая попытка (reason: network, decode, stall —
+ * данных нет, offline, source, retries, no-source, backup, continue — «Продолжить» после отказа); recovered — показ
+ * вернулся и плашка снята; не вернулся — failed (часть 16).
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -21,10 +24,19 @@
   const START_MS = 45000;  // до первого показа: медленный первый ответ сервера видео
   const SHOWN_RETRY_MS = 20000;  // попытке 1 у плеера, что показывал: источник только что отдавал
   const HEALTHY_MS = 60000;
-  let attempts = 0, decodeRetried = false, pending = null, started = false, shown = false;
+  let attempts = 0, decodeRetried = false, pending = null, started = false, shown = false, recovery = false;
   let progressAt = performance.now(), restoreStarted = 0, healthySince = 0, retryTimer = 0, rate = video.playbackRate;
   let waitingOnline = false, waitingServer = false, reloadAsked = false, refused = false;
   const plate = (text) => { recoverPlate.textContent = text; recoverPlate.hidden = !text; };
+  const recovering = (reason) => {
+    recovery = true;
+    emit("recovering", { reason, attempt: attempts });
+  };
+  const recovered = () => {
+    if (!recovery) return;
+    recovery = false;
+    emit("recovered");
+  };
   // Зависшее видео пошло само, пока ждём попытку (сеть вернулась, зритель перемотал): попытка не нужна
   const healed = () => {
     restoring = false;
@@ -32,6 +44,7 @@
     settled();
     syncToggle();
     sendTime();
+    recovered();
   };
   // Позиция и движение показа. Пока источник грузится заново (pending), время идёт от нуля — не в счёт; счётчик
   // попыток — сначала после минуты показа
@@ -65,65 +78,13 @@
   on(video, "durationchange", () => {
     if (Number.isFinite(video.duration) && video.duration > 0) knownLength = video.duration;
   });
-  // Данные приходят — не зависание, даже если позиция стоит: медленный первый байт, медленная сеть. У hls.js — куски
-  // потока (часть 14): progress при MSE браузеры шлют не все
+  // Данные приходят — не зависание, даже если позиция стоит: медленный первый байт, медленная сеть. У типов, что
+  // грузят сами, — их data() (часть 14): progress при MSE браузеры шлют не все
   const dataCame = () => {
     progressAt = performance.now();
     if (restoring) restoreStarted = progressAt;
   };
   on(video, "progress", dataCame);
-  // Тот же источник заново; позицию и желание зрителя берём, когда метаданные пришли: он мог перемотать или
-  // поставить паузу. Скорость — как была (load() её сбрасывает), качество — текущее
-  const reloadSource = () => {
-    const item = sources[currentQuality] || sources[0];
-    if (!item || !item.url) return askPage("no-source");
-    if (pending) {
-      video.removeEventListener("loadedmetadata", pending.loaded);
-      video.removeEventListener("seeked", pending.restored);
-    }
-    restoring = true;
-    started = false;
-    restoreStarted = performance.now();
-    healthySince = 0;
-    const restored = () => {
-      video.removeEventListener("seeked", restored);
-      pending = null;
-      restoring = false;
-      progressAt = performance.now();
-      plate("");
-      settled();
-      if (wantPlay) tryPlay();
-      else showStart();
-      syncToggle();  // ▶, которую браузер не пустил, — значок паузы
-      sendTime();
-    };
-    const loaded = () => {
-      video.removeEventListener("loadedmetadata", loaded);
-      video.playbackRate = rate;
-      if (lastTime > 0) {
-        video.addEventListener("seeked", restored);
-        try { video.currentTime = lastTime; } catch (_) { restored(); }
-      } else {
-        restored();
-      }
-    };
-    pending = { loaded, restored };
-    video.addEventListener("loadedmetadata", loaded);
-    setSource(item.url);
-  };
-  // destroy(): загрузка, которую ждём, уже не вернёт показ
-  lives.add(() => {
-    if (!pending) return;
-    video.removeEventListener("loadedmetadata", pending.loaded);
-    video.removeEventListener("seeked", pending.restored);
-  });
-  // Смена качества зрителем (часть 5): с позиции и без нуля хозяину; во время восстановления и после отказа — заново
-  // сейчас (часть 16)
-  const reloadQuality = () => {
-    if (restoring) return restoreNow();
-    if (Number.isFinite(video.currentTime) && video.currentTime > 0) lastTime = video.currentTime;
-    reloadSource();
-  };
   // Без сети попытки не тратим и хозяину не пишем: плашка «Нет сети», с online — заново
   const offline = () => {
     if (navigator.onLine !== false) return false;
@@ -131,6 +92,7 @@
       waitingOnline = true;
       restoring = true;
       plate(t.offline);
+      recovering("offline");
       on(window, "online", () => {
         waitingOnline = false;
         plate(t.recovering);
@@ -139,21 +101,23 @@
     }
     return true;
   };
-  // Попытка. Тихо (silent: ни данных, ни ошибки) та же ссылка ещё раз не поможет: после попытки 1 — хозяину за
+  // Попытка. Тихо (stall: ни данных, ни ошибки) та же ссылка ещё раз не поможет: после попытки 1 — хозяину за
   // свежими, а плеер, ещё не показавший видео, просит его сразу; ошибки показа приходят сразу — им три
-  const retry = (silent) => {
+  const retry = (reason) => {
     clearTimeout(retryTimer);
     if (reloadAsked || refused || waitingServer || offline()) return;
     if (!shown && toBackup("retries")) return;
-    if (attempts >= RETRY_DELAYS.length || (silent && (attempts > 0 || !shown))) {
+    if (attempts >= RETRY_DELAYS.length || (reason === "stall" && (attempts > 0 || !shown))) {
       return askPage("retries");
     }
+    attempts++;
+    recovering(reason);
     askCheck();
     restoring = true;
     restoreStarted = performance.now();
     plate(t.recovering);
     syncToggle();
-    retryTimer = setTimeout(reloadSource, RETRY_DELAYS[attempts++]);
+    retryTimer = setTimeout(reloadSource, RETRY_DELAYS[attempts - 1]);
   };
   // Ошибка показа (из части 6): true — её взяли здесь. MediaError: 1 — прервали мы сами (смена источника), 2 — сеть,
   // 3 — разбор, 4 — источник не годится
@@ -166,7 +130,7 @@
       return true;
     }
     if (code === 3) decodeRetried = true;
-    retry();
+    retry(code === 3 ? "decode" : "network");
     return true;
   };
   // Зависание меряем отметками времени: в фоновой вкладке таймеры прореживаются, а отметки — нет. Попытка, которая сама
@@ -178,12 +142,12 @@
     const limit = started || (restoring && attempts > 1) ? STALL_MS
       : restoring && attempts === 1 && shown ? SHOWN_RETRY_MS : START_MS;
     if (restoring) {
-      if (now - restoreStarted >= limit) retry(true);
+      if (now - restoreStarted >= limit) retry("stall");
       return;
     }
     if (!wantPlay || video.paused) {  // пауза — и конец видео, и ▶, которую браузер не пустил
       progressAt = now;
       return;
     }
-    if (now - progressAt >= limit) retry(true);
+    if (now - progressAt >= limit) retry("stall");
   }, 2000);

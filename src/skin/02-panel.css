@@ -1,18 +1,19 @@
 /*
  * Вид, часть 2: панель — пуск и пауза, полоса, время, звук и громкость, скорость и качество с меню, полный экран.
- * Пока видео идёт, панель прячется (.is-controls-hidden); на своём экране страницы (.is-own-screen) — значок
- * «Свернуть» (отступ 12 px и в узком плеере — часть 4). Меню не выше плеера: его высоту ставит экземпляр
- * (--ap-player-height, часть 7).
+ * Ширины — у кнопок, остальное — полосе: спрятанная кнопка места не держит. Пока видео идёт, панель прячется
+ * (.is-controls-hidden); во весь экран (.is-fullscreen) — значок «Свернуть»; на своём экране страницы
+ * (.is-own-screen) отступ 12 px и в узком плеере (часть 4). Меню не выше плеера: его высоту ставит экземпляр
+ * (--ap-player-height, часть 7), лишние пункты он переносит в соседние столбцы.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
  */
 .asoplayer .ap-controls {
-  position: absolute; left: 12px; right: 12px; bottom: 12px; display: grid;
-  grid-template-columns: 48px minmax(90px, 1fr) auto auto 60px 92px 44px; align-items: center; gap: 10px;
+  position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px;
   padding: 8px; border-radius: 14px; background: var(--ap-panel); box-shadow: var(--ap-shadow);
   transition: opacity .2s, transform .2s;
 }
+.asoplayer .ap-controls > * { flex: none; }
 .asoplayer.is-playing.is-controls-hidden .ap-controls { opacity: 0; transform: translateY(12px); pointer-events: none; }
 .asoplayer .ap-toggle, .asoplayer .ap-fullscreen, .asoplayer .ap-mute, .asoplayer .ap-quality-btn,
 .asoplayer .ap-speed-btn {
@@ -25,9 +26,9 @@
 .asoplayer .ap-icon-pause, .asoplayer.is-playing .ap-icon-play { display: none; }
 .asoplayer.is-playing .ap-icon-pause { display: block; }
 .asoplayer .ap-fullscreen { background: transparent; }
-.asoplayer .ap-icon-exit, .asoplayer.is-own-screen .ap-icon-enter { display: none; }
-.asoplayer.is-own-screen .ap-icon-exit { display: block; }
-.asoplayer .ap-seek { width: 100%; accent-color: var(--ap-brand); cursor: pointer; }
+.asoplayer .ap-icon-exit, .asoplayer.is-fullscreen .ap-icon-enter { display: none; }
+.asoplayer.is-fullscreen .ap-icon-exit { display: block; }
+.asoplayer .ap-controls .ap-seek { flex: 1 1 0; min-width: 90px; accent-color: var(--ap-brand); cursor: pointer; }
 .asoplayer .ap-time {
   min-width: 92px; color: var(--ap-muted); font: 500 13px var(--ap-font); text-align: center;
   font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -64,4 +65,4 @@
 }
 .asoplayer .ap-quality-menu button.is-active,
 .asoplayer .ap-speed-menu button.is-active { background: var(--ap-panel-2); }
-.asoplayer .ap-quality-wrap.is-disabled { display: none; }
+.asoplayer .ap-quality-wrap.is-disabled, .asoplayer .ap-speed-wrap[hidden] { display: none; }

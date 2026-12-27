@@ -1,15 +1,15 @@
 /*
  * Экземпляр, часть 16: хозяин (страница с плеером). Источник не годится или попытки кончились (часть 13) — у
  * источника с запасным адресом сначала он (часть 15), иначе хозяину событие refresh с позицией, игрой (play — хотел
- * ли зритель показ), качеством и скоростью: ему нужны свежие ссылки. Пока просьба ждёт, новое желание зрителя уходит
- * следом (refreshwish); показ вернулся сам — просьба снимается (refreshcancel), и поздний отказ или молчание уже не в
- * счёт. Отказ хозяина (refuse) или молчание 10 с — «Видео не загрузилось» на плашке и «Продолжить», а хозяину — failed
- * (load_failed; played — было ли видео до сбоя); ▶ в панели, пробел и клик по видео — тоже «Продолжить». С первой
- * попыткой — хозяину проверить сервер видео (check со сроком): не жив (serverDown; так же хозяин может ответить и
- * вместо новых ссылок) — «Нет связи с сервером» без попыток, ▶ — проверить сразу, жив (serverUp) — заново; хозяин
- * проверяет 30 с, плеер ждёт его ещё 10 с — и отказ. Время хозяину не идёт, пока показ не вернулся. Видна ли панель —
- * хозяину (controls): свои значки поверх плеера он гасит вместе с ней. В конце — ready и первый показ: качество и
- * скорость пересозданного хозяином плеера — из настроек quality и rate; autoplay — пуск сразу.
+ * ли зритель показ), качеством и скоростью: ему нужны свежие ссылки — ответ setSources (ниже), refuse или молчание.
+ * Пока просьба ждёт, новое желание зрителя уходит следом (refreshwish); показ вернулся сам — просьба снимается
+ * (refreshcancel), и поздний отказ или молчание уже не в счёт. Отказ хозяина (refuse) или молчание 10 с — «Видео не
+ * загрузилось» на плашке и «Продолжить», а хозяину — failed (load_failed; played — было ли видео до сбоя); ▶ в
+ * панели, пробел и клик по видео — тоже «Продолжить». С первой попыткой — хозяину проверить сервер видео (check со
+ * сроком): не жив (serverDown; так же хозяин может ответить и вместо новых ссылок) — «Нет связи с сервером» без
+ * попыток, ▶ — проверить сразу, жив (serverUp) — заново; хозяин проверяет 30 с, плеер ждёт его ещё 10 с — и отказ.
+ * Время хозяину не идёт, пока показ не вернулся. Видна ли панель — хозяину (controls): свои значки поверх плеера он
+ * гасит вместе с ней. setSources — новые ссылки или другое видео: как новый плеер с теми же настройками.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -20,7 +20,7 @@
   // Хозяин отказал или молчит: «Видео не загрузилось» — на плашке сверху, кнопку она не заслоняет
   const giveUp = () => {
     refused = true;
-    waitingServer = wantPlay = false;
+    recovery = waitingServer = wantPlay = false;
     plate(t.failed);
     emit("failed", { reason: "load_failed", played: lastTime > 0 });
     start.setAttribute("aria-label", t.continue);
@@ -41,12 +41,13 @@
     plate(t.recovering);
     reloadSource();
   };
-  // ▶, пробел, клик по видео и «Продолжить» после отказа (tryPlay, часть 3): заново, попытки — сначала
+  // ▶, пробел, клик по видео и «Продолжить» после отказа (startPlay, часть 3): заново, попытки — сначала
   const playAfterRefusal = () => {
     if (!refused) return false;
     attempts = 0;
     decodeRetried = false;
     wantPlay = true;
+    recovering("continue");
     restoreNow();
     syncToggle();
     return true;
@@ -57,6 +58,7 @@
     if (reloadAsked || waitingServer || offline() || toBackup(why)) return;
     reloadAsked = restoring = true;
     plate(t.recovering);
+    recovering(why);
     emit("refresh", { reason: why, time: lastTime, play: wantPlay,
       quality: sources[currentQuality] ? sources[currentQuality].label : "", rate });
     clearTimeout(answerTimer);
@@ -87,8 +89,50 @@
   // Отказ — только на нашу просьбу, пока показ не вернулся: поздний не ставит «Видео не загрузилось» поверх видео
   const refuse = () => { if (reloadAsked) giveUp(); };
   const serverUp = () => { if (waitingServer) restoreNow(); };
+  // Поток здесь не сыграть: надпись вместо ▶, панели и кнопок в углу; хозяину — failed (unsupported)
+  const setUnsupported = (on) => {
+    unsupported = on;
+    el.note.textContent = on ? t.unsupported : "";
+    el.note.hidden = !on;
+    controls.hidden = corner.hidden = on;
+    if (!on) return;
+    hideStart();
+    emit("failed", { reason: "unsupported", played: false });
+  };
+  // Новые ссылки (ответ на refresh) или другое видео: с секунды at (нет — с позиции), игра — play (нет — как хотел
+  // зритель), качество — та же подпись, если она есть в списке; попытки, запасные адреса и срок ссылок — сначала.
+  // Показ был сломан — плашка «Восстанавливаем видео…» до его возвращения; пустой список — видео нет
+  const setSources = (list, how) => {
+    const opts = how && typeof how === "object" ? how : {};
+    const label = sources[currentQuality] ? sources[currentQuality].label : "";
+    const broken = recovery || reloadAsked || refused || waitingServer || waitingOnline;
+    sources.splice(0, sources.length, ...pick(list));
+    const index = sources.findIndex((item) => item.label === label);
+    currentQuality = index >= 0 ? index : 0;
+    renderQuality();
+    freshLinks(opts.expiresIn);
+    attempts = 0;
+    decodeRetried = shown = started = reloadAsked = false;  // ответ хозяина: refreshcancel не нужен
+    settled();
+    if (Number.isFinite(opts.at) && opts.at >= 0) lastTime = opts.at;
+    else if (!restoring && Number.isFinite(video.currentTime)) lastTime = video.currentTime;
+    if (typeof opts.play === "boolean") wantPlay = opts.play;
+    if (!broken) knownLength = 0;
+    if (!sources.length) {
+      stopSource();
+      plate("");
+      setUnsupported(listed(list).length > 0);
+      return syncToggle();
+    }
+    setUnsupported(false);
+    hideStart();
+    plate(broken ? t.recovering : "");
+    if (sources[currentQuality].label !== label) emit("qualitychange", { label: sources[currentQuality].label });
+    reloadSource();
+    syncToggle();
+  };
   // Хозяину — видна ли панель (скрыта она, только пока видео идёт). Сначала — как есть, дальше — при каждой смене
-  if (typeof MutationObserver === "function") {
+  if (!bare && typeof MutationObserver === "function") {
     let controlsShown = null;
     const sendControls = () => {
       const classes = root.classList;
@@ -102,31 +146,3 @@
     lives.add(() => watch.disconnect());
     sendControls();
   }
-  // Плеер, пересозданный хозяином: качество — по подписи, скорость — как была
-  const handed = typeof options.quality === "string" ? sources.findIndex((item) => item.label === options.quality) : -1;
-  if (handed > 0) {
-    currentQuality = handed;
-    renderQuality();
-  }
-  if (Number.isFinite(options.rate) && options.rate >= 0.25 && options.rate <= 4) {
-    rate = video.defaultPlaybackRate = video.playbackRate = options.rate;
-  }
-  // Хозяину: плеер умеет перематывать, принимает клавиши, ↑ и ↓ тоже, и возвращает показ после сбоя сам (при нужде
-  // просит refresh); hostData — данные хозяина как есть
-  emit("ready", { version: VERSION, can: { seek: true, keys: true, volumeKeys: true, recover: true },
-    hostData: options.hostData === undefined ? null : options.hostData });
-  // Первая загрузка: у своего плеера браузера — адрес и load(), у hls.js — тем же путём, что восстановление (часть 13):
-  // время хозяину пойдёт с метаданными, ▶ до них пустит показ, когда они придут
-  if (viaHls) reloadSource();
-  else if (sources.length) {
-    video.src = sources[currentQuality].url;
-    try { video.load(); } catch (_) {}
-  }
-  if (options.autoplay === true) tryPlay();
-  syncToggle();
-  syncProgress();
-  setTimeout(() => { if (video.paused) showStart(); }, 500);
-  Promise.resolve().then(() => {
-    live = true;
-    queued.splice(0).forEach((item) => emit(item[0], item[1]));
-  });

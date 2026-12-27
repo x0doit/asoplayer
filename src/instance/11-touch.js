@@ -45,7 +45,7 @@
   });
   on(video, "pointercancel", () => { tapDown = null; });
   on(video, "pointerup", (event) => {
-    if (event.pointerType !== "touch") return;
+    if (bare || event.pointerType !== "touch") return;  // без своих кнопок тапы — хозяину
     touchedAt = performance.now();
     const from = tapDown;
     tapDown = null;

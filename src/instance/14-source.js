@@ -1,69 +1,108 @@
 /*
- * Экземпляр, часть 14, источник показу. Свой плеер браузера (MP4, HLS у Safari и Chrome) — адрес видео и загрузка.
- * HLS, который браузер сам не играет, — hls.js с адреса хозяина (options.hls.url; пусть адрес меняется вместе с
- * файлом — браузер закеширует его надолго): новый плеер на каждый источник, с позиции возврата — лишний кусок с начала
- * не качается. До первого пуска он берёт один кусок (длительность и метаданные, как preload="metadata"), в показе
- * держит минуту вперёд и полторы назад. Сбои, после которых hls.js сам уже не грузит, идут в путь части 13: сеть —
- * retry(), разбор — как MediaError 3 (если видео само не в ошибке: её разберёт обработчик error), прочее — источник не
- * годится; скрипт не загрузился — как сеть. Куски потока — данные для сторожа зависания (dataCame).
+ * Экземпляр, часть 14, источник показу — через его тип (sources/types.js): attach ставит адрес, прежний источник
+ * снимается его destroy(). Тип видит секунду возврата и желание зрителя такими, какие они в миг, когда он их читает
+ * (hls.js — когда скрипт пришёл). Сбои, после которых тип сам уже не грузит, идут в путь части 13: сеть — попытка,
+ * разбор — как MediaError 3 (если видео само не в ошибке: её разберёт обработчик error), прочее — источник не годится;
+ * attach с исключением — тоже. Данные типа — для сторожа зависания (dataCame). Ответы снятого источника не в счёт.
+ * Загрузка заново (reloadSource) — тот же источник с позиции: и попытки, и смена качества, и новые ссылки хозяина.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
  */
-  const AHEAD_S = 60;  // запас вперёд в показе; у hls.js без предела — до 600 с (60 МБ потока)
-  const IDLE_S = 1;  // до первого пуска — один кусок
-  let hls = null, hlsScript = null, hlsUrl = "";
-  lives.add(() => {
-    if (hls) hls.destroy();
-    hls = null;
-  });
-  const hlsFailed = (type) => {
-    const types = window.Hls.ErrorTypes;
-    if (type === types.NETWORK_ERROR) return retry();
-    if (type === types.MEDIA_ERROR) {
+  let attached = null, current = null;
+  const detach = () => {
+    const was = attached;
+    attached = current = null;
+    if (was) { try { was.destroy(); } catch (_) {} }
+  };
+  lives.add(detach);
+  const typeFailed = (kind) => {
+    if (kind === "network") return retry("network");
+    if (kind === "media") {
       if (video.error) return;
       if (decodeRetried) return askPage("decode");
       decodeRetried = true;
-      return retry();
+      return retry("decode");
     }
     askPage("source");
   };
-  const attachHls = () => {
-    const Hls = window.Hls;
-    if (!Hls || !Hls.isSupported()) return askPage("source");
-    const own = new Hls({
-      startPosition: lastTime > 0 ? lastTime : -1,
-      maxMaxBufferLength: wantPlay ? AHEAD_S : IDLE_S,
-      backBufferLength: 90,
-      enableInterstitialPlayback: false,
-    });
-    hls = own;
-    // События снятого плеера не в счёт: новый уже грузит тот же или другой источник
-    own.on(Hls.Events.FRAG_LOADED, () => { if (hls === own) dataCame(); });
-    own.on(Hls.Events.ERROR, (_, data) => { if (hls === own && data && data.fatal) hlsFailed(data.type); });
-    own.loadSource(hlsUrl);
-    own.attachMedia(video);
+  const setSource = (item) => {
+    detach();
+    const token = current = {};
+    const mine = () => current === token && !dead;
+    const ctx = {
+      get start() { return lastTime > 0 ? lastTime : 0; },
+      get wanted() { return wantPlay; },
+      options,
+      data() { if (mine()) dataCame(); },
+      fail(kind) { if (mine()) typeFailed(kind); },
+    };
+    let handle = null, threw = false;
+    try { handle = item.kind.attach(video, item.url, ctx); } catch (_) { threw = true; }
+    const own = handle && typeof handle.destroy === "function" ? handle : null;
+    if (current === token) attached = own;
+    else if (own) { try { own.destroy(); } catch (_) {} }  // тип уже сам сказал о сбое, и источник сменился
+    if (threw) ctx.fail("source");
   };
-  // Источник показу (часть 13: reloadSource). Скрипта hls.js ещё нет — грузим его один раз, он возьмёт последний адрес;
-  // плеер уже снят (destroy) — скрипт пришёл в пустоту
-  const setSource = (url) => {
-    if (!viaHls) {
-      video.src = url;
-      try { video.load(); } catch (_) {}
-      return;
-    }
-    hlsUrl = url;
-    if (hls) {
-      hls.destroy();
-      hls = null;
-    }
-    if (window.Hls) return attachHls();
-    if (hlsScript) return;
-    hlsScript = doc.createElement("script");
-    hlsScript.src = hlsSrc;
-    hlsScript.onload = () => { hlsScript = null; if (!dead) attachHls(); };
-    hlsScript.onerror = () => { hlsScript = null; if (!dead) retry(); };
-    doc.head.appendChild(hlsScript);
+  // Загрузка, которую ждём, уже не вернёт показ: новый источник, пустой список хозяина или destroy()
+  const dropPending = () => {
+    if (!pending) return;
+    video.removeEventListener("loadedmetadata", pending.loaded);
+    video.removeEventListener("seeked", pending.restored);
+    pending = null;
   };
-  // Зритель пустил показ — запас вперёд на минуту
-  on(video, "play", () => { if (hls) hls.config.maxMaxBufferLength = AHEAD_S; });
+  lives.add(dropPending);
+  // Видео нет (пустой список хозяина): источник снят, показ стоит
+  const stopSource = () => {
+    dropPending();
+    detach();
+    restoring = recovery = false;
+    try {
+      video.removeAttribute("src");
+      video.load();
+    } catch (_) {}
+  };
+  // Тот же источник заново; позицию и желание зрителя берём, когда метаданные пришли: он мог перемотать или
+  // поставить паузу. Скорость — как была (load() её сбрасывает), качество — текущее
+  const reloadSource = () => {
+    const item = sources[currentQuality] || sources[0];
+    if (!item || !item.url) return askPage("no-source");
+    dropPending();
+    restoring = true;
+    started = false;
+    restoreStarted = performance.now();
+    healthySince = 0;
+    const restored = () => {
+      video.removeEventListener("seeked", restored);
+      pending = null;
+      restoring = false;
+      progressAt = performance.now();
+      plate("");
+      settled();
+      if (wantPlay) tryPlay();
+      else showStart();
+      syncToggle();  // ▶, которую браузер не пустил, — значок паузы
+      sendTime();
+      recovered();
+    };
+    const loaded = () => {
+      video.removeEventListener("loadedmetadata", loaded);
+      video.playbackRate = rate;
+      if (lastTime > 0) {
+        video.addEventListener("seeked", restored);
+        try { video.currentTime = lastTime; } catch (_) { restored(); }
+      } else {
+        restored();
+      }
+    };
+    pending = { loaded, restored };
+    video.addEventListener("loadedmetadata", loaded);
+    setSource(item);
+  };
+  // Смена качества зрителем (часть 5): с позиции и без нуля хозяину; во время восстановления и после отказа — заново
+  // сейчас (часть 16)
+  const reloadQuality = () => {
+    if (restoring) return restoreNow();
+    if (Number.isFinite(video.currentTime) && video.currentTime > 0) lastTime = video.currentTime;
+    reloadSource();
+  };

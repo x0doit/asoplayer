@@ -1,7 +1,7 @@
 /*
- * Вид, часть 1: переменные, корень, видео, ▶, плашка-сообщение и кнопки сверху (картинка в картинке, снимок,
- * системный плеер iPhone). Переменные по умолчанию стоят на :where(.asoplayer) с нулевым весом: сайт задаёт свои на
- * .asoplayer — например, --ap-brand: var(--brand).
+ * Вид, часть 1: переменные, корень, видео, ▶, плашка-сообщение и кнопки в углу сверху (системный плеер iPhone,
+ * картинка в картинке, снимок: спрятанная кнопка места не держит). Переменные по умолчанию стоят на
+ * :where(.asoplayer) с нулевым весом: сайт задаёт свои на .asoplayer — например, --ap-brand: var(--brand).
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -52,22 +52,21 @@
   z-index: 5;
 }
 .asoplayer .ap-note[hidden] { display: none; }
+.asoplayer .ap-corner {
+  position: absolute; right: 12px; top: 12px; display: flex; gap: 8px; z-index: 3;
+  transition: opacity .2s, transform .2s;
+}
 .asoplayer .ap-shot, .asoplayer .ap-pip {
-  position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%;
-  background: var(--ap-panel); box-shadow: var(--ap-shadow); color: var(--ap-text); display: grid;
-  place-items: center; cursor: pointer; transition: background-color .12s, opacity .2s, transform .2s; z-index: 3;
+  width: 40px; height: 40px; border: 0; border-radius: 50%; background: var(--ap-panel); box-shadow: var(--ap-shadow);
+  color: var(--ap-text); display: grid; place-items: center; cursor: pointer; transition: background-color .12s;
 }
-.asoplayer .ap-pip { right: 60px; }
 .asoplayer .ap-shot[hidden], .asoplayer .ap-pip[hidden], .asoplayer .ap-native[hidden],
-.asoplayer .ap-controls[hidden] { display: none; }
+.asoplayer .ap-corner[hidden], .asoplayer .ap-controls[hidden] { display: none; }
 .asoplayer .ap-native {
-  position: absolute; right: 108px; top: 12px; height: 40px; display: inline-flex; align-items: center; gap: 8px;
-  padding: 0 14px 0 12px; border: 0; border-radius: 999px; background: var(--ap-panel); box-shadow: var(--ap-shadow);
-  color: var(--ap-text); font: 600 14px var(--ap-font); white-space: nowrap; cursor: pointer; z-index: 3;
-  transition: background-color .12s, opacity .2s, transform .2s;
+  height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 12px; border: 0;
+  border-radius: 999px; background: var(--ap-panel); box-shadow: var(--ap-shadow); color: var(--ap-text);
+  font: 600 14px var(--ap-font); white-space: nowrap; cursor: pointer; transition: background-color .12s;
 }
-.asoplayer .ap-pip[hidden] ~ .ap-native { right: 60px; }
 .asoplayer .ap-native .ap-icon { width: 16px; height: 16px; }
-.asoplayer.is-playing.is-controls-hidden .ap-shot, .asoplayer.is-playing.is-controls-hidden .ap-pip,
-.asoplayer.is-playing.is-controls-hidden .ap-native { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+.asoplayer.is-playing.is-controls-hidden .ap-corner { opacity: 0; transform: translateY(-8px); pointer-events: none; }
 .asoplayer.is-playing.is-controls-hidden { cursor: none; }

@@ -10,9 +10,9 @@
 ### Статус
 
 В разработке, выпусков ещё нет. Первый выпуск, 0.1.0: плеер AsoPlay один к одному и программный интерфейс к нему.
-Плеер уже перенесён: `AsoPlayer.create(root, options)` ставит его в элемент страницы, события приходят через `on`,
-`once` и `off`, `destroy()` снимает всё и возвращает элемент пустым. Команды, состояние и свои типы источников
-появятся до 0.1.0; до него интерфейс может меняться.
+Уже есть плеер на странице: `AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и
+своими типами источников, справочник: [docs/api.md](docs/api.md). До 0.1.0 добавятся плеер в iframe, кнопки пропуска
+отрезков и клавиши страницы; до него интерфейс может меняться.
 
 ### Что будет в 0.1.0
 
@@ -25,6 +25,18 @@
 - Команды, события и свои типы источников; кнопки пропуска отрезков и перехода дальше; клавиши страницы.
 
 Синтаксис и API кода не новее Safari 14.
+
+```html
+<link rel="stylesheet" href="asoplayer.css">
+<div id="player" style="aspect-ratio: 16 / 9"></div>
+<script src="asoplayer.global.js"></script>
+<script>
+  const player = AsoPlayer.create(document.getElementById("player"), {
+    sources: [{ url: "/video/720.mp4", label: "720p" }, { url: "/video/360.mp4", label: "360p" }],
+  });
+  player.on("ended", () => { /* следующее видео */ });
+</script>
+```
 
 ### Сборка и проверки
 
@@ -56,12 +68,14 @@ npm run build   # сборка в dist/
 src/manifest.json   состав и порядок частей сборки
 src/shared/         общее: жизнь экземпляра (таймеры и слушатели), события, время, словари ru и en
 src/skin/           вид: разметка (markup.js) и стили (*.css)
+src/sources/        типы источников (file, hls, свои) и загрузчик hls.js, один на страницу
 src/instance/       экземпляр плеера: части одной функции createInstance(root, options)
 src/export.js       объект AsoPlayer, последняя часть
 tools/bundle.cjs    склейка: её берут и сборка, и проверки
 tools/build.mjs     запись dist/
 tests/harness.cjs   сборка из src/ в песочнице vm
 tests/*.test.cjs    проверки
+docs/api.md         программный интерфейс
 ```
 
 ### Лицензия
@@ -78,9 +92,9 @@ player of the AsoPlay site, extracted into a library so that any site can use it
 ### Status
 
 In development, no releases yet. The first release, 0.1.0, is the AsoPlay player as it is plus a programmatic
-interface to it. The player itself has been moved: `AsoPlayer.create(root, options)` puts it into an element of the
-page, events come through `on`, `once` and `off`, and `destroy()` removes everything and leaves the element empty.
-Commands, state and custom source types come before 0.1.0; until then the interface may change.
+interface to it. The player on a page is already here: `AsoPlayer.create(root, options)` with options, commands,
+state, events and custom source types, see the reference in [docs/api.en.md](docs/api.en.md). The player in an iframe,
+segment skip buttons and page keys come before 0.1.0; until then the interface may change.
 
 ### Coming in 0.1.0
 
@@ -94,6 +108,18 @@ Commands, state and custom source types come before 0.1.0; until then the interf
 - Commands, events and custom source types; buttons to skip segments and to go on; page keys.
 
 The code uses no syntax or API newer than Safari 14.
+
+```html
+<link rel="stylesheet" href="asoplayer.css">
+<div id="player" style="aspect-ratio: 16 / 9"></div>
+<script src="asoplayer.global.js"></script>
+<script>
+  const player = AsoPlayer.create(document.getElementById("player"), {
+    sources: [{ url: "/video/720.mp4", label: "720p" }, { url: "/video/360.mp4", label: "360p" }],
+  });
+  player.on("ended", () => { /* the next video */ });
+</script>
+```
 
 ### Build and checks
 
@@ -125,12 +151,14 @@ release commits only. Until then, build the player yourself with `npm run build`
 src/manifest.json   parts of the build and their order
 src/shared/         shared code: instance lifetime (timers and listeners), events, time, ru and en dictionaries
 src/skin/           the look: markup (markup.js) and styles (*.css)
+src/sources/        source types (file, hls, custom) and the hls.js loader, one per page
 src/instance/       a player instance: the parts of one function, createInstance(root, options)
 src/export.js       the AsoPlayer object, the last part
 tools/bundle.cjs    the bundler, used by both the build and the checks
 tools/build.mjs     writes dist/
 tests/harness.cjs   the build from src/ in a vm sandbox
 tests/*.test.cjs    checks
+docs/api.en.md      the programmatic interface
 ```
 
 ### License

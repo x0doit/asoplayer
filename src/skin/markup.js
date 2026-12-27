@@ -1,7 +1,8 @@
 /*
- * Вид, разметка: видео, ▶, плашка-сообщение, кнопки сверху (картинка в картинке, снимок, системный плеер iPhone),
- * подсказка двойного тапа, панель (пуск и пауза, полоса, время, звук и громкость, скорость, качество, полный экран),
- * подсказка над полосой, уровень громкости и плашка восстановления. Порядок узлов — для стилей (skin/*.css).
+ * Вид, разметка: видео, ▶, плашка-сообщение, кнопки в углу сверху (слева направо: системный плеер iPhone, картинка в
+ * картинке, снимок), подсказка двойного тапа, панель (пуск и пауза, полоса, время, звук и громкость, скорость,
+ * качество, полный экран), подсказка над полосой, уровень громкости и плашка восстановления. Порядок узлов — для
+ * стилей (skin/*.css). crossorigin у видео ставит экземпляр — только по настройке хозяина.
  * Узел — [тег, свойства, ...дети], текст — строкой; свойство ref — имя ссылки экземпляра и класс ap-<ref> (volumeRange
  * — ap-volume-range). Подписи — из словаря, только текстом и атрибутами: HTML из данных в разметку не попадает.
  * mount — разметка в корень, корень — .asoplayer; unmount — обратно (destroy()).
@@ -31,14 +32,15 @@ const icon = (name, viewBox = "0 0 24 24", ...before) => ["svg", { class: "ap-ic
 
 /** Разметка плеера деревом узлов; t — словарь экземпляра. */
 const skin = (t) => [
-  ["video", { ref: "video", playsinline: "", preload: "metadata", crossorigin: "anonymous" }],
+  ["video", { ref: "video", playsinline: "", preload: "metadata" }],
   ["div", { ref: "note", role: "status", hidden: "" }],
   ["button", { ref: "start", type: "button", "aria-label": t.play }, ["span", {}]],
-  ["button", { ref: "pip", type: "button", "aria-label": t.pip, title: t.pip, hidden: "" }, icon("pip")],
-  ["button", { ref: "shot", type: "button", "aria-label": t.shot, title: t.shot }, icon("shot")],
-  ["button", { ref: "native", type: "button", title: t.nativeTitle, hidden: "" },
-    icon("native", "0 0 24 24", ["rect", { x: "6.5", y: "2.5", width: "11", height: "19", rx: "2.8", fill: "none",
-      stroke: "currentColor", "stroke-width": "2" }]), t.native],
+  ["div", { ref: "corner" },
+    ["button", { ref: "native", type: "button", title: t.nativeTitle, hidden: "" },
+      icon("native", "0 0 24 24", ["rect", { x: "6.5", y: "2.5", width: "11", height: "19", rx: "2.8", fill: "none",
+        stroke: "currentColor", "stroke-width": "2" }]), t.native],
+    ["button", { ref: "pip", type: "button", "aria-label": t.pip, title: t.pip, hidden: "" }, icon("pip")],
+    ["button", { ref: "shot", type: "button", "aria-label": t.shot, title: t.shot }, icon("shot")]],
   ["div", { ref: "ripple", "aria-hidden": "true", hidden: "" }, icon("ripple", "0 0 30 22")],
   ["div", { ref: "controls" },
     ["button", { ref: "toggle", type: "button", "aria-label": t.toggle }, icon("play"), icon("pause")],

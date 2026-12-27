@@ -1,20 +1,23 @@
 /*
- * Экземпляр, часть 6: кнопки и полоса, движение и нажатия (панель видна), нажатие и контекстное меню — хозяину,
- * события видео — хозяину и в панель, время раз в секунду. Палец по видео — часть 11: щелчки мыши, которые браузер шлёт
- * вслед за тапом (touched), здесь не в счёт. Снимок по кнопке — хозяину событием snapshot или snapshoterror (часть 12):
- * сохранить файл — его дело.
+ * Экземпляр, часть 6: кнопки и полоса, движение и нажатия (панель видна), нажатие — хозяину, события видео — хозяину и
+ * в панель, время раз в секунду. Палец по видео — часть 11: щелчки мыши, которые браузер шлёт вслед за тапом
+ * (touched), здесь не в счёт. Снимок по кнопке — хозяину событием snapshot или snapshoterror (часть 12): сохранить
+ * файл — его дело; snapshot: false — кнопки нет. Меню по правому клику — браузера, а с contextmenu: "host" — хозяина:
+ * своё браузер не покажет, хозяину — событие с местом нажатия. Длительность, перемотка и скорость, пока показ
+ * загружается заново (части 13–14), — его собственные шаги: хозяину не идут, длительность — только новая.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
  */
   on(start, "click", tryPlay);
+  if (options.snapshot === false) shot.hidden = true;
   on(shot, "click", () => {
     captureScreenshot().then((frame) => emit("snapshot", frame),
       (err) => emit("snapshoterror", { code: err.code, message: err.message }));
     showControls();
   });
   on(toggle, "click", togglePlay);
-  on(video, "click", () => { if (!touched()) togglePlay(); });
+  if (!bare) on(video, "click", () => { if (!touched()) togglePlay(); });
   on(seek, "input", () => {
     const duration = shownDuration();
     if (duration > 0) seekVideo(duration * (Number(seek.value) || 0) / 1000);
@@ -35,11 +38,12 @@
     wake(event);
     emit("pointerdown");
   }, true);
-  // Меню по правому клику — у хозяина: координаты от окна документа плеера
-  on(root, "contextmenu", (event) => {
-    event.preventDefault();
-    emit("contextmenu", { x: event.clientX, y: event.clientY });
-  }, true);
+  if (options.contextmenu === "host") {
+    on(root, "contextmenu", (event) => {
+      event.preventDefault();
+      emit("contextmenu", { x: event.clientX, y: event.clientY });
+    }, true);
+  }
   on(video, "loadedmetadata", sendTime);
   on(video, "durationchange", sendTime);
   on(video, "canplay", () => { sendTime(); if (video.paused) showStart(); });
@@ -48,10 +52,24 @@
     syncVolume();
     emit("volumechange", { volume: video.volume, muted: video.muted });
   });
-  on(video, "playing", () => { hideStart(); syncToggle(); scheduleControlsHide(); });
+  on(video, "playing", () => { hideStart(); syncToggle(); scheduleControlsHide(); emit("playing"); });
   on(video, "play", () => { syncToggle(); scheduleControlsHide(); emit("play"); });
   on(video, "pause", () => { syncToggle(); emit("pause"); showStart(); });
   on(video, "ended", () => emit("ended"));
+  on(video, "waiting", () => emit("waiting"));
+  let toldDuration = 0, toldRate = video.playbackRate;
+  on(video, "durationchange", () => {
+    const duration = video.duration;
+    if (!Number.isFinite(duration) || duration <= 0 || duration === toldDuration) return;
+    toldDuration = duration;
+    emit("durationchange", { duration });
+  });
+  on(video, "seeking", () => { if (!restoring) emit("seeking", { time: shownTime() }); });
+  on(video, "ratechange", () => {
+    if (restoring || video.playbackRate === toldRate) return;
+    toldRate = video.playbackRate;
+    emit("ratechange", { rate: toldRate });
+  });
   on(video, "error", () => {
     if (recoverFromError()) return;  // часть 13: показ возвращается сам
     showStart();

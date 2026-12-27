@@ -2,7 +2,8 @@
  * Экземпляр, часть 8: клавиши, как в привычных плеерах: ← и → — на 5 с назад и вперёд (панель видна миг), пробел —
  * пауза и пуск, ↑ и ↓ — громкость (часть 9), F — во весь экран, M — звук; F и M — по месту клавиши (event.code), и в
  * русской раскладке. Фокус внутри плеера — ловит он сам (корень берёт фокус по щелчку); фокус на странице хозяина —
- * клавишу передаёт хозяин (press). Открыто меню — клавиши молчат.
+ * клавишу передаёт хозяин (press). Открыто меню — клавиши молчат. Без своих кнопок (controls: false) плеер клавиш
+ * не ловит: только press хозяина.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -27,7 +28,7 @@
     root.classList.remove("is-controls-hidden");
     scheduleControlsHide(1500);
   };
-  on(root, "keydown", (event) => {
+  if (!bare) on(root, "keydown", (event) => {
     const key = KEYS[event.key] || CODES[event.code];
     if (!key || event.ctrlKey || event.metaKey || event.altKey || menuOpen()) return;
     if (event.repeat && (key === "KeyF" || key === "KeyM")) return;  // зажатая F не мигает полным экраном

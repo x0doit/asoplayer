@@ -7,6 +7,8 @@
     "shared/i18n/en.js",
     "shared/i18n/lang.js",
     "skin/markup.js",
+    "sources/loader.js",
+    "sources/types.js",
     {
       "function": "createInstance(root, options)",
       "parts": [
@@ -25,7 +27,9 @@
         "instance/13-recover.js",
         "instance/14-source.js",
         "instance/15-backup.js",
-        "instance/16-host.js"
+        "instance/16-host.js",
+        "instance/17-api.js",
+        "instance/18-start.js"
       ],
       "return": "player"
     },

@@ -1,7 +1,7 @@
 /*
  * Экземпляр, часть 5: качество — кнопка с подписью источника и меню (одно качество — меню нет, источников нет —
- * кнопки нет). Смена — с той же секунды, тем же путём, что восстановление (часть 13). Нажатие мимо меню его
- * закрывает.
+ * кнопки нет). Смена — с той же секунды, тем же путём, что восстановление (часть 14), хозяину — qualitychange; по
+ * слову хозяина — setQuality(подпись) (часть 17). Нажатие мимо меню его закрывает.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -13,10 +13,8 @@
   };
   const renderQuality = () => {
     qualityMenu.textContent = "";
-    if (!sources.length) {
-      qualityWrap.classList.add("is-disabled");
-      return;
-    }
+    qualityWrap.classList.toggle("is-disabled", !sources.length);
+    if (!sources.length) return;
     const current = sources[currentQuality];
     qualityBtn.textContent = current && current.label ? current.label : t.auto;
     if (sources.length <= 1) return;
@@ -28,6 +26,7 @@
       button.addEventListener("click", () => selectQuality(index));
       qualityMenu.appendChild(button);
     });
+    fitMenu(qualityMenu);
   };
   const selectQuality = (index) => {
     const item = sources[index];
@@ -35,14 +34,20 @@
     currentQuality = index;
     renderQuality();
     closeQuality();
-    reloadQuality();  // часть 13: тем же путём, что и восстановление, — с позиции и без нуля хозяину
+    reloadQuality();  // часть 14: тем же путём, что и восстановление, — с позиции и без нуля хозяину
+    emit("qualitychange", { label: item.label });
     showControls();
+  };
+  const setQuality = (label) => {
+    const index = sources.findIndex((item) => item.label === label);
+    if (index >= 0 && index !== currentQuality) selectQuality(index);
   };
   renderQuality();
   on(qualityBtn, "click", () => {
     if (sources.length <= 1) return;
     qualityWrap.classList.toggle("is-open");
     root.classList.remove("is-controls-hidden");
+    fitMenu(qualityMenu);
     if (qualityWrap.classList.contains("is-open")) clearTimeout(controlsTimer);
     else scheduleControlsHide();
   });
