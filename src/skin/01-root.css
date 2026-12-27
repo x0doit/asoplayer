@@ -1,8 +1,9 @@
 /*
- * Вид, часть 1: переменные, корень, видео, ▶, плашка-сообщение и кнопки в углу сверху (системный плеер iPhone,
- * картинка в картинке, снимок: спрятанная кнопка места не держит; зазор — отступом между видимыми, gap во flex в
- * Safari 14.0 нет; под плашкой восстановления угол не виден, .is-hidden). Переменные по умолчанию стоят на
- * :where(.asoplayer) с нулевым весом: сайт задаёт свои на .asoplayer — например, --ap-brand: var(--brand).
+ * Вид, часть 1: переменные, корень, видео, ▶ (в низком плеере меньше или не виден — размер ставит экземпляр, часть
+ * 3), плашка-сообщение и кнопки в углу сверху (системный плеер iPhone, картинка в картинке, снимок: спрятанная
+ * кнопка места не держит; зазор — отступом между видимыми и у значка системного плеера, gap во flex в Safari 14.0
+ * нет; под плашкой восстановления угол не виден, .is-hidden). Переменные по умолчанию стоят на :where(.asoplayer) с
+ * нулевым весом: сайт задаёт свои на .asoplayer — например, --ap-brand: var(--brand).
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -67,10 +68,10 @@
 .asoplayer .ap-shot[hidden], .asoplayer .ap-pip[hidden], .asoplayer .ap-native[hidden],
 .asoplayer .ap-corner[hidden], .asoplayer .ap-controls[hidden] { display: none; }
 .asoplayer .ap-native {
-  height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px 0 12px; border: 0;
+  height: 40px; display: inline-flex; align-items: center; padding: 0 14px 0 12px; border: 0;
   border-radius: 999px; background: var(--ap-panel); box-shadow: var(--ap-shadow); color: var(--ap-text);
   font: 600 14px var(--ap-font); white-space: nowrap; cursor: pointer; transition: background-color .12s;
 }
-.asoplayer .ap-native .ap-icon { width: 16px; height: 16px; }
+.asoplayer .ap-native .ap-icon { width: 16px; height: 16px; margin-right: 8px; }
 .asoplayer.is-playing.is-controls-hidden .ap-corner { opacity: 0; transform: translateY(-8px); pointer-events: none; }
 .asoplayer.is-playing.is-controls-hidden { cursor: none; }

@@ -131,6 +131,7 @@ The root is `.asoplayer`, classes are `ap-*`. Colours and the font are variables
 `--ap-ripple`, `--ap-shadow`, `--ap-font`. A player up to 700 px wide gets the narrow controls. If the buttons
 still do not fit, the speed and quality buttons get narrower first, then speed moves up next to the snapshot and
 PiP buttons (or hides if it does not fit there either), and only in the smallest player does the quality button
-disappear. Menus are never taller or wider
-than the player. While the recovery notice is shown, the top buttons are hidden: in a narrow player it would cover
-them.
+disappear. Menus are never taller or wider than the player. While the recovery notice is shown, the top buttons are
+hidden: in a narrow player it would cover them. The ▶ button in the middle never covers the top buttons, the notice
+or the controls. In a low player it gets smaller, but not below 44 px; where even that does not fit, it is not
+shown: the ▶ in the controls starts the video.

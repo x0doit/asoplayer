@@ -32,6 +32,7 @@
     recoverPlate.textContent = text;
     recoverPlate.hidden = !text;
     corner.classList.toggle("is-hidden", !!text);
+    if (!bare) fitStart();  // плашка — тоже над ▶ (часть 3)
   };
   const recovering = (reason) => {
     recovery = true;

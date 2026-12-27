@@ -4,7 +4,8 @@
  * браузера без нажатия зрителя — его отказ, на видео — ▶; tryPlay — то же для своих кнопок, отказ уже показан ▶.
  * Меню качества и скорости не выше плеера: что не влезло в столбец, уходит в соседние, пока меню не шире плеера
  * (fitMenu) — полосы прокрутки на iPhone не видно, и нижний пункт пропадал. Панель — в один ряд и без вылета за край
- * (fitPanel): узкому плееру сначала кнопки уже, потом скорость в угол, последним — без кнопки качества.
+ * (fitPanel): узкому плееру сначала кнопки уже, потом скорость в угол, последним — без кнопки качества. ▶ — между
+ * углом и панелью (fitStart): 72 px, иначе меньше, но не меньше 44 — пальцу; не влезает и так — его нет.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -46,8 +47,7 @@
   // Шаги, пока панель не влезет: кнопки и отступы уже (.is-tight); скорость — в угол к снимку и PiP, а не влезает
   // и там — прячется; последнее — без кнопки качества, полосе — сколько осталось (.is-cramped). Каждый раз с начала:
   // плеер мог стать шире
-  const fitPanel = () => {
-    if (bare) return;
+  const stepPanel = () => {
     root.classList.remove("is-tight", "is-cramped");
     speedWrap.classList.remove("is-hidden");
     if (speedWrap.parentNode !== controls) controls.insertBefore(speedWrap, qualityWrap);
@@ -65,6 +65,25 @@
     if (!panelOver()) return;
     root.classList.add("is-cramped");
     qualityWrap.classList.remove("is-open");
+  };
+  // ▶ посередине не должен лечь на угол, плашку восстановления и панель (поле 4 px). Первый размер, что влезает; нет
+  // такого — ▶ нет: пускают кнопка на панели, щелчок мышью по видео и пробел. Меряется раскладка (offset*), а не
+  // прямоугольники на экране: панель и угол, пока видео идёт, уезжают через transform
+  const START_SIZES = [72, 56, 52, 48, 44];
+  const fitStart = () => {
+    const cx = root.clientWidth / 2, cy = root.clientHeight / 2;
+    const clear = (half) => (node) => !node.offsetWidth || cx + half <= node.offsetLeft
+      || cx - half >= node.offsetLeft + node.offsetWidth || cy + half <= node.offsetTop
+      || cy - half >= node.offsetTop + node.offsetHeight;
+    const size = START_SIZES.filter((side) => [controls, corner, el.recover].every(clear(side / 2 + 4)))[0];
+    start.style.transform = size && size < START_SIZES[0] ? "scale(" + size / START_SIZES[0] + ")" : "";
+    start.style.visibility = size ? "" : "hidden";
+  };
+  // Панель, потом ▶: ему место — между ней и углом
+  const fitPanel = () => {
+    if (bare) return;
+    stepPanel();
+    fitStart();
   };
   const scheduleControlsHide = (delay = 4000) => {
     clearTimeout(controlsTimer);

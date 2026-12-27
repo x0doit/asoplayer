@@ -4,6 +4,13 @@
 
 ## Не выпущено · Unreleased
 
+- Кнопка ▶ посередине в низком плеере меньше и не заходит на панель, кнопки сверху и плашку восстановления: не
+  меньше 44 px, а где нет места и для такой, её нет (видео пускает ▶ на панели). Последние зазоры через gap во flex
+  (значок «Плеер iPhone», громкость, подсказка двойного тапа) тоже сделаны отступами для Safari 14.0.
+- In a low player the ▶ button in the middle gets smaller and never covers the controls, the top buttons or the
+  recovery notice: never below 44 px, and where even that does not fit, it is not shown (the ▶ in the controls starts
+  the video). The last flexbox gaps (the "iPhone player" icon, volume, the double-tap hint) also use margins for
+  Safari 14.0.
 - Узкий плеер: панель всегда в один ряд и не вылезает за край. Не помещается: кнопки скорости и качества уже,
   поля и зазоры меньше; дальше скорость уходит наверх к снимку и PiP; в самом маленьком плеере нет кнопки качества.
   Меню не шире плеера, сверху меню скорости открывается вниз. Пока видна плашка восстановления, кнопок сверху нет.

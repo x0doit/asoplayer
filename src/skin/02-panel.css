@@ -1,9 +1,9 @@
 /*
  * Вид, часть 2: панель — пуск и пауза, полоса, время, звук и громкость, скорость и качество с меню, полный экран.
  * Ширины — у кнопок, остальное — полосе: спрятанная кнопка места не держит; зазор — отступом слева, а не gap: во
- * flex его нет в Safari 14.0 (первая кнопка, пуск, видна всегда). Пока видео идёт, панель прячется
- * (.is-controls-hidden); во весь экран (.is-fullscreen) — значок «Свернуть»; на своём экране страницы
- * (.is-own-screen) отступ 12 px и в узком плеере (часть 4). Меню не выше плеера: его высоту ставит экземпляр
+ * flex его нет в Safari 14.0 (первая кнопка, пуск, видна всегда); у ползунка громкости — так же. Пока видео идёт,
+ * панель прячется (.is-controls-hidden); во весь экран (.is-fullscreen) — значок «Свернуть»; на своём экране
+ * страницы (.is-own-screen) отступ 12 px и в узком плеере (часть 4). Меню не выше плеера: его высоту ставит экземпляр
  * (--ap-player-height, часть 7), лишние пункты он переносит в соседние столбцы.
  *
  * Автор: Чепела Даниил Максимович.
@@ -37,11 +37,11 @@
   min-width: 92px; color: var(--ap-muted); font: 500 13px var(--ap-font); text-align: center;
   font-variant-numeric: tabular-nums; white-space: nowrap;
 }
-.asoplayer .ap-volume { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.asoplayer .ap-volume { display: flex; align-items: center; min-width: 0; }
 .asoplayer .ap-mute { background: transparent; flex: 0 0 40px; width: 40px; }
 .asoplayer .ap-icon-muted, .asoplayer.is-muted .ap-icon-sound { display: none; }
 .asoplayer.is-muted .ap-icon-muted { display: block; }
-.asoplayer .ap-volume-range { width: 66px; accent-color: var(--ap-brand); cursor: pointer; }
+.asoplayer .ap-volume-range { width: 66px; margin-left: 8px; accent-color: var(--ap-brand); cursor: pointer; }
 .asoplayer.is-fixed-volume .ap-volume-range { display: none; }
 .asoplayer .ap-quality-wrap, .asoplayer .ap-speed-wrap { position: relative; }
 .asoplayer .ap-quality-btn {
