@@ -23,7 +23,7 @@ const framePage = () => (html = html || bundle()["frame.html"]);
 /** Документ кадра: ранний скрипт, нажатие на ▶ до сборки (или нет), потом AsoPlayer.frame(). */
 async function frame(click) {
   const b = sandbox();
-  const posted = [];
+  const posted = [], heard = [];
   b.win.parent = { postMessage: (message, origin) => posted.push([plain(message), origin]) };
   vm.runInContext(framePage().match(EARLY)[1], b.ctx);
   const early = b.doc.asoplayerEarly;
@@ -35,10 +35,15 @@ async function frame(click) {
   }
   const p = b.AsoPlayer.frame({ sources: SOURCES, origins: [PAGE] });
   await settle();
+  const line = new b.win.MessageChannel();  // страница отвечает на hello портом: события до него кадр придержал
+  line.port1.onmessage = (event) => heard.push(event.data.name);
+  const hello = { asoplayer: 1, type: "command", name: "hello", data: [] };
+  b.win.fire("message", { data: hello, origin: PAGE, source: b.win.parent, ports: [line.port2] });
+  await settle();
   const video = b.doc.querySelector(".ap-video"), start = b.doc.querySelector(".ap-start");
   return Object.assign(b, { p, posted, video, start,
     caught: () => (b.doc._on.click || []).some((item) => item.fn === early),
-    names: () => posted.map((item) => item[0].name) });
+    names: () => heard });
 }
 
 test("▶ pressed before the bundle came: the frame plays after its first load, the early listener is gone", async () => {

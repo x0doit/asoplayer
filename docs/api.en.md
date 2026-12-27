@@ -140,11 +140,12 @@ server writes the settings into the document in place of `{}` in the line
 <script type="application/json" id="asoplayer-config">{}</script>
 ```
 
-It is JSON with the keys of `create()` plus `origins`: the origins of the site whose pages hold the frame, with no
-path (scheme, host and a port if it is not the default one), for example `["https://example.com"]`. The frame sends
-events only to them and takes commands only from the parent window at those origins; without `origins` it talks to no
-one. Inside HTML, replace `<`, `>`, `&`, U+2028 and U+2029 in the JSON with `\u003c`, `\u003e`, `\u0026`, `\u2028` and
-`\u2029`. The document's markup is in Russian: with another `lang`, the player rebuilds it once the script loads.
+It is JSON with the keys of `create()` plus `origins`: the origins of the site whose pages hold the frame, with no path
+(scheme, host and a port if it is not the default one), for example `["https://example.com"]`. The frame introduces
+itself only to them and takes the port for events and commands only from the parent window at those origins; without
+`origins` it talks to no one. Inside HTML, replace `<`, `>`, `&`, U+2028 and U+2029 in the JSON with `\u003c`, `\u003e`,
+`\u0026`, `\u2028` and `\u2029`. The document's markup is in Russian: with another `lang`, the player rebuilds it once
+the script loads.
 
 On the page:
 
@@ -159,22 +160,31 @@ On the page:
 
 `connect(iframe)` returns a player with the same interface as `create()`. Its state is whatever the frame sent last:
 the frame sends it with every event, `timeupdate` included. `version` here is the library version in the frame.
-Commands given before the frame's first message are held and sent as soon as the frame answers. `play()` and
-`snapshot()` wait for the frame's answer; when another document loads in the iframe, waiting answers are cancelled
-with `AbortError`, and the new frame sends `ready` again. `contextmenu` comes in page window coordinates. `destroy()`
-removes the subscriptions; the iframe stays. The browser may refuse fullscreen and picture-in-picture on a command
-without a press inside the frame: for fullscreen there is `fullscreen: "host"`.
+Commands given before the frame answers are held and sent right after. `play()` and `snapshot()` wait for the
+frame's answer; when another document loads in the iframe, waiting answers are cancelled with `AbortError`, and the
+new frame sends `ready` again. `contextmenu` comes in page window coordinates. `destroy()` removes the subscriptions;
+the iframe stays. The browser may refuse fullscreen and picture-in-picture on a command without a press inside the
+frame: for fullscreen there is `fullscreen: "host"`.
 
-`connect()` sends commands with the target `"*"`: a sandboxed frame has no origin of its own, so there is no other
-way. That means commands, `setSources` with video links included, reach whatever document is in the iframe at the
-moment: keep the frame's address (`src`) under your control.
+The page and the frame talk over their own `MessageChannel`. Into the iframe's window `connect()` sends only the
+introduction, `hello`, with the target `"*"`: a sandboxed frame has no origin of its own. Commands, `setSources` with
+video links included, go only through the port, and the page hands the port to the frame document that said `hello`
+to it. So a document that ends up in the iframe after a navigation gets no commands until it says `hello` itself. The
+port does not protect against a document that knows the protocol: keep the frame's address (`src`) under your
+control.
 
-Protocol v1, if you write the other side yourself. Messages: `{asoplayer: 1, type, name, …}`. The frame sends `event`
-with `data` (player events) and `reply` (the answer to `play` and `snapshot`: the question's `id`, `ok` and `data`
-or `error` with `name`, `message` and `code`); every message carries `session`, the frame document's number, and
-`state`, the player's state. The page sends `command`: `data` holds the arguments as an array, and `play` and
-`snapshot` also carry an `id`; on `hello` the frame repeats `ready`. Unknown messages are skipped. The protocol only
-grows by additions; its number changes only with a breaking change.
+Protocol v1, if you write the other side yourself. Messages: `{asoplayer: 1, type, name, …}`. The introduction goes
+through window messages. Once loaded, the frame sends the parent window an `event` named `hello` with `session`, the
+frame document's number, to each origin in `origins`. The page answers with a `command` named `hello`, the target
+`"*"` and a `MessageChannel` port in the transfer list, one port per `session`. A page that connects later sends
+`hello` without a port, and the frame says `hello` again. A new port replaces the old one: the frame talks to the
+latest page. From then on everything goes through the port. The frame sends `event` with `data` (player events) and
+`reply` (the answer to `play` and `snapshot`: the question's `id`, `ok` and `data` or `error` with `name`,
+`message` and `code`); every message carries `session` and `state`, the player's state. The frame holds events until
+the first port and sends them through it (if more than 100 pile up, it sends only `ready`), and repeats `ready` to
+any later port. The page sends `command`: `data` holds the arguments as an array, and `play` and `snapshot` also
+carry an `id`. Unknown messages are skipped. From 0.1.0 on, the protocol only grows by additions; its number changes
+only with a breaking change.
 
 ## Look
 

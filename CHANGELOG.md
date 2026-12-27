@@ -4,6 +4,14 @@
 
 ## Не выпущено · Unreleased
 
+- Режим кадра: страница и кадр говорят через свой канал `MessageChannel`, и команды, в том числе `setSources` со
+  ссылками на видео, уходят только кадру, которому страница отдала порт. Документ, оказавшийся в iframe после
+  перехода, их больше не получает. Знакомство кадра со страницей изменилось, номер протокола остался 1: до 0.1.0
+  интерфейс может меняться.
+- Frame mode: the page and the frame talk over their own `MessageChannel`, and commands, `setSources` with video
+  links included, go only to the frame the page handed the port to. A document that ends up in the iframe after a
+  navigation no longer gets them. The way the frame and the page introduce themselves changed; the protocol number
+  stays 1, since the interface may change until 0.1.0.
 - Проверки плеера AsoPlay перенесены в библиотеку и идут без браузера, на поддельных окне, документе и видео:
   восстановление показа, зависания, ожидание сервера, отказ, подсказка над полосой и громкость стрелками, hls.js,
   запасной адрес, касания и свой экран на iPhone, нажатие на ▶ до загрузки кадра, клавиши страницы. Новые: плеер от

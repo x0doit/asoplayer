@@ -3,7 +3,8 @@
  * performance.now(), и Date.now(); таймеры с отменой — списком timers (run(ms) — таймеры этой задержки), интервалы —
  * списком intervals (tick(ms) — часы вперёд и каждый интервал один раз, как у прежней обвязки кадра). Сеть —
  * navigator.onLine, online() — событие окна. ResizeObserver зовёт проверка (resized()), MutationObserver — атрибуты
- * микрозадачей. requestAnimationFrame не зовётся никогда.
+ * микрозадачей. MessageChannel — порты с копиями сообщений через setImmediate; закрытый порт и порт ушедшего документа
+ * (owner.gone) не шлют и не слышат. requestAnimationFrame не зовётся никогда.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -58,10 +59,23 @@ function browser(env = {}) {
     observe(target) { this.targets.push(target); }
     disconnect() { this.targets = []; }
   }
+  const dead = (port) => port.closed || !!port.owner.gone;
+  const port = () => ({ owner: win, other: null, closed: false, onmessage: null,
+    postMessage(message) {
+      const to = this.other, data = JSON.parse(JSON.stringify(message));
+      if (!dead(this)) setImmediate(() => { if (!dead(to) && to.onmessage) to.onmessage({ data, target: to }); });
+    },
+    close() { this.closed = true; } });
+  class MessageChannel {
+    constructor() {
+      Object.assign(this, { port1: port(), port2: port() });
+      [this.port1.other, this.port2.other] = [this.port2, this.port1];
+    }
+  }
   Object.assign(win, {
     document: doc, navigator: { onLine: true, userAgent: "AsoPlayer tests" }, screen: { width: 1920, height: 1080 },
     performance: { now: () => clock.now }, console, URL, DOMException, MutationObserver, ResizeObserver,
-    getComputedStyle: () => ({ paddingRight: "0px", getPropertyValue: () => "" }),
+    MessageChannel, getComputedStyle: () => ({ paddingRight: "0px", getPropertyValue: () => "" }),
     requestAnimationFrame: () => 0, cancelAnimationFrame() {},
     setTimeout: (fn, ms = 0) => { timers.push({ fn, ms, id: ++lastId }); return lastId; },
     clearTimeout: (id) => drop(timers, id),

@@ -1,11 +1,13 @@
 /*
  * Режим кадра, страница: AsoPlayer.connect(iframe) — кадр (AsoPlayer.frame в dist/frame.html) как плеер с тем же
  * интерфейсом, что у create(): события, команды и состояние. Состояние — последнее, что прислал кадр (он шлёт его с
- * каждым событием и ответом), до первого его сообщения — пустое; version — версия библиотеки в кадре. Сообщения
- * берутся только от окна этого iframe. Команды до первого сообщения кадра (iframe ещё грузится, а страница уже
- * командует) придерживаются и уходят, как только кадр отзовётся. play() и snapshot() ждут ответа кадра; другой
- * документ в iframe (кадр перезагрузили) и destroy() их отменяют (AbortError). contextmenu — в координатах окна
- * страницы, как во встроенном режиме. destroy() снимает слушатель и подписки; iframe остаётся — он хозяина.
+ * каждым событием и ответом), до первого его сообщения — пустое; version — версия библиотеки в кадре. Говорят через
+ * свой MessageChannel: на hello окна этого iframe страница отдаёт новый порт, один на документ кадра (session), и
+ * дальше команды и события идут только через него; в окно iframe уходит лишь hello (адресат "*": у кадра в песочнице
+ * адреса нет), команды документу, оказавшемуся в iframe после перехода, не достаются. Команды до ответа кадра через
+ * порт придерживаются и уходят следом. play() и snapshot() ждут ответа кадра; другой документ в iframe (кадр
+ * перезагрузили) и destroy() их отменяют (AbortError). contextmenu — в координатах окна страницы, как во встроенном
+ * режиме. destroy() снимает слушатель, порт и подписки; iframe остаётся — он хозяина.
  *
  * Автор: Чепела Даниил Максимович.
  * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
@@ -42,37 +44,40 @@ const connectFrame = (iframe) => {
   const view = iframe.ownerDocument.defaultView;
   const events = emitter();
   const pending = Object.create(null);
-  const held = [];  // команды, отданные до первого сообщения кадра
-  let state = readState({}), session = "", readyIn = "", asked = 0, dead = false;
-  const deliver = (message) => {
-    const target = iframe.contentWindow;
-    if (!target) return false;
-    try { target.postMessage(message, "*"); } catch (_) { return false; }  // у кадра в песочнице адреса нет: "*"
-    return true;
+  const held = [];  // команды до ответа кадра через порт
+  let state = readState({}), port = null, offered = "", live = false, asked = 0, dead = false;
+  const hello = (ports) => {
+    const target = iframe.contentWindow, message = { asoplayer: PROTOCOL, type: "command", name: "hello", data: [] };
+    try { if (target) target.postMessage(message, "*", ports); } catch (_) {}
   };
-  // Пока кадр не отозвался, в iframe может быть пустое окно или документ без слушателя — команда бы пропала
+  const refuse = (id, err) => {
+    const entry = pending[id];
+    if (!entry) return;
+    delete pending[id];
+    entry.reject(err);
+  };
+  const dropPending = (why) => Object.keys(pending).forEach((id) => refuse(id, aborted(why)));
+  // Вопрос, который не ушёл (iframe убран, данные не копируются), — отказ сразу; команда — мимо, как и прежде
+  const deliver = (message) => {
+    try {
+      if (iframe.contentWindow) { port.postMessage(message); return; }
+    } catch (_) {}
+    if (message.id) refuse(message.id, aborted("the frame is not available"));
+  };
   const post = (message) => {
     message.asoplayer = PROTOCOL;
-    if (session || message.name === "hello") return deliver(message);
-    held.push(message);
-    return true;
+    if (live) deliver(message);
+    else held.push(message);
   };
-  const dropPending = (why) => Object.keys(pending).forEach((id) => {
-    const entry = pending[id];
-    delete pending[id];
-    entry.reject(aborted(why));
-  });
   const toPage = (data) => {
     const box = iframe.getBoundingClientRect();
     return { x: box.left + iframe.clientLeft + finite(data && data.x, 0),
       y: box.top + iframe.clientTop + finite(data && data.y, 0) };
   };
-  const onMessage = (event) => {
-    const data = event.data;
-    if (dead || event.source !== iframe.contentWindow || !isFrameMessage(data)) return;
-    if (typeof data.session === "string" && data.session !== session) {
-      if (session) dropPending("the frame was reloaded");
-      session = data.session;
+  const hear = (data) => {
+    if (dead || !isFrameMessage(data)) return;
+    if (!live) {
+      live = true;
       held.splice(0).forEach(deliver);
     }
     if (data.state && typeof data.state === "object") state = readState(data.state);
@@ -83,23 +88,30 @@ const connectFrame = (iframe) => {
       if (data.ok === true) entry.resolve(data.data);
       else entry.reject(remoteError(data.error));
     } else if (data.type === "event" && FRAME_EVENTS.indexOf(data.name) >= 0) {
-      if (data.name === "ready" && readyIn === session) return;  // ответ на hello, а кадр уже сказал ready сам
-      if (data.name === "ready") readyIn = session;
       events.emit(data.name, data.name === "contextmenu" ? toPage(data.data) : data.data);
     }
   };
-  view.addEventListener("message", onMessage);
-  post({ type: "command", name: "hello", data: [] });
-  const ask = (name) => (...args) => {
-    if (dead) return Promise.reject(aborted("the player is destroyed"));
-    return new Promise((resolve, reject) => {
-      const id = ++asked;
-      pending[id] = { resolve, reject };
-      if (post({ type: "command", name, id, data: args })) return;
-      delete pending[id];
-      reject(aborted("the frame is not available"));
-    });
+  // hello кадра: новый документ — новый порт; ответы, которых ждали от прежнего, уже не придут
+  const onMessage = (event) => {
+    const data = event.data;
+    if (dead || event.source !== iframe.contentWindow || !isFrameMessage(data) || data.type !== "event"
+      || data.name !== "hello" || typeof data.session !== "string" || data.session === offered) return;
+    if (live) dropPending("the frame was reloaded");
+    offered = data.session;
+    live = false;
+    if (port) port.close();
+    const channel = new MessageChannel(), own = port = channel.port1;
+    own.onmessage = (message) => { if (own === port) hear(message.data); };
+    hello([channel.port2]);
   };
+  view.addEventListener("message", onMessage);
+  hello([]);  // кадр уже загружен — он снова скажет hello
+  const ask = (name) => (...args) => new Promise((resolve, reject) => {
+    if (dead) { reject(aborted("the player is destroyed")); return; }
+    const id = ++asked;
+    pending[id] = { resolve, reject };
+    post({ type: "command", name, id, data: args });
+  });
   const player = {
     on: events.on,
     once: events.once,
@@ -108,6 +120,7 @@ const connectFrame = (iframe) => {
       if (dead) return;
       dead = true;
       view.removeEventListener("message", onMessage);
+      if (port) port.close();
       held.length = 0;
       dropPending("the player is destroyed");
       events.clear();
