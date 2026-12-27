@@ -165,6 +165,10 @@ with `AbortError`, and the new frame sends `ready` again. `contextmenu` comes in
 removes the subscriptions; the iframe stays. The browser may refuse fullscreen and picture-in-picture on a command
 without a press inside the frame: for fullscreen there is `fullscreen: "host"`.
 
+`connect()` sends commands with the target `"*"`: a sandboxed frame has no origin of its own, so there is no other
+way. That means commands, `setSources` with video links included, reach whatever document is in the iframe at the
+moment: keep the frame's address (`src`) under your control.
+
 Protocol v1, if you write the other side yourself. Messages: `{asoplayer: 1, type, name, …}`. The frame sends `event`
 with `data` (player events) and `reply` (the answer to `play` and `snapshot`: the question's `id`, `ok` and `data`
 or `error` with `name`, `message` and `code`); every message carries `session`, the frame document's number, and
