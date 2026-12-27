@@ -1,6 +1,40 @@
 {
   "js": [
+    "shared/life.js",
+    "shared/emitter.js",
+    "shared/time.js",
+    "shared/i18n/ru.js",
+    "shared/i18n/en.js",
+    "shared/i18n/lang.js",
+    "skin/markup.js",
+    {
+      "function": "createInstance(root, options)",
+      "parts": [
+        "instance/01-dom.js",
+        "instance/02-time.js",
+        "instance/03-play.js",
+        "instance/04-volume.js",
+        "instance/05-quality.js",
+        "instance/06-input.js",
+        "instance/07-screen.js",
+        "instance/08-keys.js",
+        "instance/09-tip.js",
+        "instance/10-speed.js",
+        "instance/11-touch.js",
+        "instance/12-shot.js",
+        "instance/13-recover.js",
+        "instance/14-source.js",
+        "instance/15-backup.js",
+        "instance/16-host.js"
+      ],
+      "return": "player"
+    },
     "export.js"
   ],
-  "css": []
+  "css": [
+    "skin/01-root.css",
+    "skin/02-panel.css",
+    "skin/03-overlay.css",
+    "skin/04-media.css"
+  ]
 }

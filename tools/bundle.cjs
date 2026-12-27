@@ -21,11 +21,11 @@ const readPart = (name) => readFileSync(join(ROOT, "src", name), "utf8");
 const banner = (version) =>
   `/*! AsoPlayer ${version} | Copyright © Чепела Даниил Максимович (x0doit). All rights reserved. */\n`;
 
-/** Часть без шапки, с LF и строкой-именем (mark) в начале. */
+/** Часть без шапки, с LF и строкой-именем (mark) в начале; отступ первой строки остаётся. */
 function part(name, read, mark) {
   let text = read(name).replace(/\r\n?/g, "\n");
   if (text.startsWith("/*")) text = text.slice(text.indexOf("*/") + 2);
-  return `${mark(name)}\n${text.trim()}\n`;
+  return `${mark(name)}\n${text.replace(/^(?:[ \t]*\n)+/, "").trimEnd()}\n`;
 }
 
 /** Тело обёртки: версия, части и группы по манифесту, в конце — ответ AsoPlayer. */

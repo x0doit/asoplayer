@@ -1,7 +1,7 @@
 Copyright © Чепела Даниил Максимович (x0doit). All rights reserved.
-Author: Чепела Даниил Максимович — x0doit — https://crazydev.pro/
+Author: Чепела Даниил Максимович, x0doit, https://crazydev.pro/
 
-AsoPlayer — proprietary software. This source tree, its build output, its
+AsoPlayer is proprietary software. This source tree, its build output, its
 documentation, its design assets and every individual file in the repository
 are the exclusive property of the author named above.
 
@@ -9,7 +9,7 @@ AsoPlayer contains no third-party code. hls.js, which a host page may load
 from its own copy for HLS playback, is a separate work of its authors under
 its own license and is not part of AsoPlayer.
 
-No licence — express or implied — is granted to any third party. Without the
+No licence, express or implied, is granted to any third party. Without the
 prior direct written permission of the author you MAY NOT:
 
   1. use, run, deploy, host or access the whole work or any part of it for any
@@ -20,7 +20,7 @@ prior direct written permission of the author you MAY NOT:
   4. distribute, sublicense, sell, rent, lease or lend copies of it;
   5. incorporate any portion of this code, design or text into other
      software, services, trainings, datasets or derivative works;
-  6. use this code — directly or indirectly — as training, fine-tuning,
+  6. use this code, directly or indirectly, as training, fine-tuning,
      embedding, alignment, evaluation, distillation or RAG material for any
      machine learning model, agent or automated system;
   7. remove, obscure or alter this notice or any author attribution.

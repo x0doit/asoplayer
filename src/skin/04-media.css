@@ -1,0 +1,27 @@
+/*
+ * Вид, часть 4: наведение мышью, без анимаций по просьбе системы, узкий плеер (.is-narrow — корень до 700 px, его
+ * ставит экземпляр, часть 7: без времени и громкости, кнопки уже). Эта часть — последняя: её правила главнее прежних
+ * того же веса; отступ панели на своём экране страницы — 12 px и в узком плеере.
+ *
+ * Автор: Чепела Даниил Максимович.
+ * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ */
+@media (hover: hover) and (pointer: fine) {
+  .asoplayer .ap-shot:hover, .asoplayer .ap-pip:hover, .asoplayer .ap-native:hover { background: var(--ap-panel-2); }
+  .asoplayer .ap-start:hover, .asoplayer .ap-toggle:hover { background: var(--ap-brand-hover); }
+  .asoplayer .ap-fullscreen:hover, .asoplayer .ap-mute:hover, .asoplayer .ap-quality-btn:hover,
+  .asoplayer .ap-quality-menu button:hover, .asoplayer .ap-speed-btn:hover,
+  .asoplayer .ap-speed-menu button:hover { background: var(--ap-hover); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asoplayer .ap-controls, .asoplayer .ap-shot, .asoplayer .ap-pip, .asoplayer .ap-native { transition: none; }
+}
+.asoplayer.is-narrow .ap-controls {
+  left: 8px; right: 8px; bottom: 8px; grid-template-columns: 44px minmax(60px, 1fr) 56px 76px 44px; gap: 6px;
+  padding: 6px;
+}
+.asoplayer.is-narrow .ap-toggle, .asoplayer.is-narrow .ap-fullscreen { width: 44px; height: 38px; }
+.asoplayer.is-narrow .ap-time, .asoplayer.is-narrow .ap-volume { display: none; }
+.asoplayer.is-narrow .ap-speed-btn { width: 56px; height: 38px; }
+.asoplayer.is-narrow .ap-quality-btn { width: 76px; height: 38px; padding: 0 8px; }
+.asoplayer.is-own-screen .ap-controls { left: 12px; right: 12px; bottom: 12px; }

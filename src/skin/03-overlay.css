@@ -1,0 +1,30 @@
+/*
+ * Вид, часть 3: поверх видео — подсказка двойного тапа (±10 с у края), подсказка времени над полосой, уровень
+ * громкости и плашка восстановления.
+ *
+ * Автор: Чепела Даниил Максимович.
+ * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ */
+.asoplayer .ap-ripple {
+  position: absolute; top: 0; bottom: 0; width: 36%; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 6px; background: var(--ap-ripple); color: var(--ap-text); font: 600 15px var(--ap-font);
+  font-variant-numeric: tabular-nums; pointer-events: none;
+}
+.asoplayer .ap-ripple.is-back { left: 0; border-radius: 0 50% 50% 0 / 0 50% 50% 0; }
+.asoplayer .ap-ripple.is-fwd { right: 0; border-radius: 50% 0 0 50% / 50% 0 0 50%; }
+.asoplayer .ap-ripple .ap-icon { width: 30px; height: 22px; }
+.asoplayer .ap-ripple.is-back .ap-icon { transform: scaleX(-1); }
+.asoplayer .ap-ripple::after { content: attr(data-step); }
+.asoplayer .ap-ripple[hidden] { display: none; }
+.asoplayer .ap-tip {
+  position: absolute; z-index: 6; transform: translate(-50%, -100%); padding: 4px 8px; border-radius: 8px;
+  background: var(--ap-panel); color: var(--ap-text); font: 500 13px var(--ap-font); font-variant-numeric: tabular-nums;
+  white-space: nowrap; pointer-events: none; box-shadow: var(--ap-shadow);
+}
+.asoplayer .ap-level, .asoplayer .ap-recover {
+  position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 6; padding: 8px 14px;
+  border-radius: 12px; background: var(--ap-panel); color: var(--ap-text); font: 500 14px var(--ap-font);
+  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; box-shadow: var(--ap-shadow);
+}
+.asoplayer .ap-tip[hidden], .asoplayer .ap-level[hidden], .asoplayer .ap-recover[hidden],
+.asoplayer.is-controls-hidden .ap-tip { display: none; }

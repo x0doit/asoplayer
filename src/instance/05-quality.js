@@ -1,0 +1,51 @@
+/*
+ * Экземпляр, часть 5: качество — кнопка с подписью источника и меню (одно качество — меню нет, источников нет —
+ * кнопки нет). Смена — с той же секунды, тем же путём, что восстановление (часть 13). Нажатие мимо меню его
+ * закрывает.
+ *
+ * Автор: Чепела Даниил Максимович.
+ * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ */
+  const closeQuality = () => {
+    if (!qualityWrap.classList.contains("is-open")) return;
+    qualityWrap.classList.remove("is-open");
+    scheduleControlsHide();
+  };
+  const renderQuality = () => {
+    qualityMenu.textContent = "";
+    if (!sources.length) {
+      qualityWrap.classList.add("is-disabled");
+      return;
+    }
+    const current = sources[currentQuality];
+    qualityBtn.textContent = current && current.label ? current.label : t.auto;
+    if (sources.length <= 1) return;
+    sources.forEach((item, index) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.textContent = item.label || t.auto;
+      button.className = index === currentQuality ? "is-active" : "";
+      button.addEventListener("click", () => selectQuality(index));
+      qualityMenu.appendChild(button);
+    });
+  };
+  const selectQuality = (index) => {
+    const item = sources[index];
+    if (!item || !item.url) return;
+    currentQuality = index;
+    renderQuality();
+    closeQuality();
+    reloadQuality();  // часть 13: тем же путём, что и восстановление, — с позиции и без нуля хозяину
+    showControls();
+  };
+  renderQuality();
+  on(qualityBtn, "click", () => {
+    if (sources.length <= 1) return;
+    qualityWrap.classList.toggle("is-open");
+    root.classList.remove("is-controls-hidden");
+    if (qualityWrap.classList.contains("is-open")) clearTimeout(controlsTimer);
+    else scheduleControlsHide();
+  });
+  on(doc, "pointerdown", (event) => {
+    if (!qualityWrap.contains(event.target)) closeQuality();
+  }, true);

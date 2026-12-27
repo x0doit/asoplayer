@@ -9,8 +9,10 @@
 
 ### Статус
 
-В разработке, выпусков ещё нет. Первый выпуск — 0.1.0: плеер AsoPlay один к одному и программный интерфейс к нему.
-Сейчас в репозитории каркас: сборка и проверки.
+В разработке, выпусков ещё нет. Первый выпуск, 0.1.0: плеер AsoPlay один к одному и программный интерфейс к нему.
+Плеер уже перенесён: `AsoPlayer.create(root, options)` ставит его в элемент страницы, события приходят через `on`,
+`once` и `off`, `destroy()` снимает всё и возвращает элемент пустым. Команды, состояние и свои типы источников
+появятся до 0.1.0; до него интерфейс может меняться.
 
 ### Что будет в 0.1.0
 
@@ -18,39 +20,44 @@
 - Своя панель: пуск, перемотка с подсказкой времени, громкость, качество, скорость, картинка в картинке, полный экран,
   снимок кадра, клавиши.
 - Восстановление показа после сбоев сети и запасной адрес видео.
-- Три способа подключить: `AsoPlayer.create(root, options)` — плеер на странице; `AsoPlayer.frame(options)` — плеер в
-  отдельном документе (iframe в песочнице); `AsoPlayer.connect(iframe)` — тот же интерфейс у плеера в iframe.
+- Три способа подключить: плеер на странице (`AsoPlayer.create(root, options)`), плеер в отдельном документе, в iframe
+  в песочнице (`AsoPlayer.frame(options)`), и тот же интерфейс у плеера в iframe (`AsoPlayer.connect(iframe)`).
 - Команды, события и свои типы источников; кнопки пропуска отрезков и перехода дальше; клавиши страницы.
 
-Синтаксис и API кода — не новее Safari 14.
+Синтаксис и API кода не новее Safari 14.
 
 ### Сборка и проверки
 
 Нужен Node.js 22 или новее, зависимостей нет.
 
 ```sh
-npm test        # проверки node --test — по исходникам, той же склейкой, что и сборка
+npm test        # проверки node --test по исходникам той же склейкой, что и сборка
 npm run build   # сборка в dist/
 ```
 
-`tools/build.mjs` склеивает части `src/` в порядке `src/manifest.json` в одну обёртку: внутри — общая область, наружу —
+`tools/build.mjs` склеивает части `src/` в порядке `src/manifest.json` в одну обёртку: внутри общая область, наружу
 одно имя `AsoPlayer`. Группа манифеста `{"function": "имя(параметры)", "parts": [...], "return": "…"}` становится
-функцией со своей областью — так у каждого экземпляра плеера своё состояние. Шапки частей в сборку не идут, версия
-берётся из `package.json`, переводы строк — LF: сборка одна байт в байт на любой машине.
+функцией со своей областью: так у каждого экземпляра плеера своё состояние. Шапки частей в сборку не идут, версия
+берётся из `package.json`, переводы строк LF: сборка одна байт в байт на любой машине.
 
 | Файл | Что |
 |---|---|
 | `dist/asoplayer.js` | ES-модуль: `import { AsoPlayer } from "./asoplayer.js"` |
 | `dist/asoplayer.global.js` | обычный скрипт: глобальное имя `AsoPlayer` |
-| `dist/asoplayer.css`, `dist/frame.html` | вид и документ плеера для iframe — с 0.1.0 |
+| `dist/asoplayer.css` | вид плеера; цвета и шрифт меняются переменными `--ap-*` на `.asoplayer` |
+| `dist/frame.html` | документ плеера для iframe, с 0.1.0 |
 
-`dist/` обновляется коммитом выпуска; между выпусками в нём — последний выпуск.
+Папки `dist/` в репозитории пока нет: она появится с выпуском 0.1.0 и дальше будет меняться только коммитами выпусков.
+До него соберите плеер сами: `npm run build`.
 
 ### Устройство
 
 ```text
 src/manifest.json   состав и порядок частей сборки
-src/export.js       объект AsoPlayer — последняя часть
+src/shared/         общее: жизнь экземпляра (таймеры и слушатели), события, время, словари ru и en
+src/skin/           вид: разметка (markup.js) и стили (*.css)
+src/instance/       экземпляр плеера: части одной функции createInstance(root, options)
+src/export.js       объект AsoPlayer, последняя часть
 tools/bundle.cjs    склейка: её берут и сборка, и проверки
 tools/build.mjs     запись dist/
 tests/harness.cjs   сборка из src/ в песочнице vm
@@ -71,7 +78,9 @@ player of the AsoPlay site, extracted into a library so that any site can use it
 ### Status
 
 In development, no releases yet. The first release, 0.1.0, is the AsoPlay player as it is plus a programmatic
-interface to it. The repository holds the skeleton for now: the build and the checks.
+interface to it. The player itself has been moved: `AsoPlayer.create(root, options)` puts it into an element of the
+page, events come through `on`, `once` and `off`, and `destroy()` removes everything and leaves the element empty.
+Commands, state and custom source types come before 0.1.0; until then the interface may change.
 
 ### Coming in 0.1.0
 
@@ -79,8 +88,9 @@ interface to it. The repository holds the skeleton for now: the build and the ch
 - Its own controls: play, seeking with a time tip, volume, quality, speed, picture-in-picture, fullscreen, a frame
   snapshot, keyboard keys.
 - Playback recovery after network failures and a backup video address.
-- Three ways to use it: `AsoPlayer.create(root, options)` — a player on the page; `AsoPlayer.frame(options)` — a player
-  in its own document (a sandboxed iframe); `AsoPlayer.connect(iframe)` — the same interface for a player in an iframe.
+- Three ways to use it: a player on the page (`AsoPlayer.create(root, options)`), a player in its own document, a
+  sandboxed iframe (`AsoPlayer.frame(options)`), and the same interface for a player in an iframe
+  (`AsoPlayer.connect(iframe)`).
 - Commands, events and custom source types; buttons to skip segments and to go on; page keys.
 
 The code uses no syntax or API newer than Safari 14.
@@ -90,12 +100,12 @@ The code uses no syntax or API newer than Safari 14.
 Node.js 22 or newer, no dependencies.
 
 ```sh
-npm test        # node --test checks, against the sources through the same bundler as the build
+npm test        # node --test checks against the sources through the same bundler as the build
 npm run build   # build into dist/
 ```
 
 `tools/build.mjs` glues the parts of `src/` in the order of `src/manifest.json` into one wrapper: one shared scope
-inside, one name outside — `AsoPlayer`. A manifest group `{"function": "name(params)", "parts": [...], "return": "…"}`
+inside, one name outside, `AsoPlayer`. A manifest group `{"function": "name(params)", "parts": [...], "return": "…"}`
 becomes a function with its own scope, so every player instance has its own state. Part headers stay out of the build,
 the version comes from `package.json`, line endings are LF: the build is byte-identical on any machine.
 
@@ -103,14 +113,19 @@ the version comes from `package.json`, line endings are LF: the build is byte-id
 |---|---|
 | `dist/asoplayer.js` | ES module: `import { AsoPlayer } from "./asoplayer.js"` |
 | `dist/asoplayer.global.js` | classic script: the global name `AsoPlayer` |
-| `dist/asoplayer.css`, `dist/frame.html` | styles and the player document for an iframe — from 0.1.0 |
+| `dist/asoplayer.css` | the player's look; colours and font are `--ap-*` variables on `.asoplayer` |
+| `dist/frame.html` | the player document for an iframe, from 0.1.0 |
 
-`dist/` changes with release commits only; between releases it holds the latest release.
+There is no `dist/` folder in the repository yet: it arrives with the 0.1.0 release and from then on changes with
+release commits only. Until then, build the player yourself with `npm run build`.
 
 ### Layout
 
 ```text
 src/manifest.json   parts of the build and their order
+src/shared/         shared code: instance lifetime (timers and listeners), events, time, ru and en dictionaries
+src/skin/           the look: markup (markup.js) and styles (*.css)
+src/instance/       a player instance: the parts of one function, createInstance(root, options)
 src/export.js       the AsoPlayer object, the last part
 tools/bundle.cjs    the bundler, used by both the build and the checks
 tools/build.mjs     writes dist/
