@@ -7,7 +7,7 @@
  * (duration, 24 минуты по умолчанию), fail(code) — сбой, как у Chrome: пауза, error и сразу pause, если шло.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 "use strict";
 const { FakeElement } = require("./dom.cjs");

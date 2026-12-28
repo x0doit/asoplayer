@@ -4,7 +4,7 @@
  * хозяина setVolume и setMuted (часть 17) — как у видео: громкость и звук друг друга не трогают.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const syncVolume = () => {
     volumeRange.value = String(Math.round((video.muted ? 0 : video.volume) * 100));

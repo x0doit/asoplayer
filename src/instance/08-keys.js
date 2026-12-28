@@ -6,7 +6,7 @@
  * не ловит: только press хозяина.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const KEYS = {
     ArrowLeft: "ArrowLeft", ArrowRight: "ArrowRight", ArrowUp: "ArrowUp", ArrowDown: "ArrowDown", " ": "Space",

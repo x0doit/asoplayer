@@ -4,7 +4,7 @@
  * вышел — запасной адрес не поможет: просьба идёт хозяину. Перенесено из проверок кадра AsoPlay (player-frame-direct).
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 "use strict";
 const test = require("node:test");

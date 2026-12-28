@@ -6,7 +6,7 @@
  * нулевым весом: сайт задаёт свои на .asoplayer — например, --ap-brand: var(--brand).
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 :where(.asoplayer) {
   --ap-media: #05080c;

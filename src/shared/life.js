@@ -4,7 +4,7 @@
  * браузера и сети приходят в пустоту.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 const life = () => {
   const timers = new Set(), intervals = new Set(), ends = [];

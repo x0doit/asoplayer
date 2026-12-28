@@ -2,6 +2,18 @@
 
 Версии по semver, новое сверху. · Versions follow semver, newest first.
 
+## 0.1.1 · 2026-12-28
+
+Своя лицензия, пре-релиз; AsoPlayer работает так же, как в 0.1.0. · Its own license, a pre-release; AsoPlayer works
+the same as in 0.1.0.
+
+- Лицензия в файле LICENSE: пользоваться AsoPlayer можно бесплатно и для любых целей; менять код, распространять
+  изменённые версии и выдавать AsoPlayer за своё нельзя; автора и ссылку на репозиторий указывать обязательно.
+  Действует с этой версии, 0.1.0 вышла под прежним текстом COPYRIGHT.
+- The license is in the LICENSE file: you may use AsoPlayer free of charge and for any purpose; you may not change
+  the code, distribute changed versions or pass AsoPlayer off as your own; crediting the author and linking to the
+  repository is required. It applies from this version on; 0.1.0 was released under the previous COPYRIGHT text.
+
 ## 0.1.0 · 2026-12-27
 
 Первый выпуск, пре-релиз: плеер сайта AsoPlay один к одному и программный интерфейс к нему. · The first release, a

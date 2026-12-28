@@ -1,33 +1,32 @@
-Copyright © Чепела Даниил Максимович (x0doit). All rights reserved.
-Author: Чепела Даниил Максимович, x0doit, https://crazydev.pro/
+Copyright © 2026 Чепела Даниил Максимович
+Автор: Чепела Даниил Максимович, https://crazydev.pro/
+Репозиторий: https://github.com/x0doit/asoplayer
 
-AsoPlayer is proprietary software. This source tree, its build output, its
-documentation, its design assets and every individual file in the repository
-are the exclusive property of the author named above.
+Условия использования AsoPlayer в файле LICENSE: пользоваться можно, менять код
+и выдавать AsoPlayer за своё нельзя, автора и репозиторий указывать
+обязательно. Права, которые LICENSE не даёт, остаются за автором.
+
+AsoPlayer не содержит чужого кода. hls.js, который страница может подгрузить
+со своей копии для показа HLS, является отдельной работой своих авторов под
+своей лицензией и не входит в AsoPlayer.
+
+Авторское право охраняется в том числе Бернской конвенцией об охране
+литературных и художественных произведений.
+
+------------------------------------------------------------------------------
+
+Copyright © 2026 Чепела Даниил Максимович (x0doit)
+Author: Чепела Даниил Максимович, x0doit, https://crazydev.pro/
+Repository: https://github.com/x0doit/asoplayer
+
+The terms of use of AsoPlayer are in the LICENSE file: you may use it; you may
+not change its code or pass AsoPlayer off as your own; crediting the author
+and the repository is required. All rights not granted in LICENSE remain with
+the author.
 
 AsoPlayer contains no third-party code. hls.js, which a host page may load
 from its own copy for HLS playback, is a separate work of its authors under
 its own license and is not part of AsoPlayer.
 
-No licence, express or implied, is granted to any third party. Without the
-prior direct written permission of the author you MAY NOT:
-
-  1. use, run, deploy, host or access the whole work or any part of it for any
-     purpose other than the author's own private use;
-  2. copy, download, mirror, scrape, re-host or republish the whole work or any
-     part of it;
-  3. modify, translate, adapt, decompile, disassemble or reverse-engineer it;
-  4. distribute, sublicense, sell, rent, lease or lend copies of it;
-  5. incorporate any portion of this code, design or text into other
-     software, services, trainings, datasets or derivative works;
-  6. use this code, directly or indirectly, as training, fine-tuning,
-     embedding, alignment, evaluation, distillation or RAG material for any
-     machine learning model, agent or automated system;
-  7. remove, obscure or alter this notice or any author attribution.
-
-Permission to use is personal and non-transferable, granted solely to the
-author. Any deviation constitutes an infringement of the author's exclusive
-rights and will be pursued under applicable law, including but not limited
-to the Berne Convention for the Protection of Literary and Artistic Works.
-
-For licensing inquiries contact: https://crazydev.pro/
+Copyright is protected, among others, under the Berne Convention for the
+Protection of Literary and Artistic Works.

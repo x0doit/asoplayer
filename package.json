@@ -1,9 +1,9 @@
 {
   "name": "asoplayer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Видеоплеер для сайтов без зависимостей / Dependency-free web video player",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "author": "Чепела Даниил Максимович (x0doit)",
   "type": "module",
   "engines": {

@@ -4,7 +4,7 @@
  * отрисовался) и текстом из словаря. Пустой кадр (Safari до первой отрисовки) — ещё попытка через ImageCapture.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const shotError = (code, message) => Object.assign(new Error(message), { code });
   const waitForDrawableFrame = (item) => new Promise((resolve) => {

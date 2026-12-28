@@ -7,7 +7,7 @@
  * хозяину сразу после него.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const handed = typeof options.quality === "string" ? sources.findIndex((item) => item.label === options.quality) : -1;
   if (handed > 0) {

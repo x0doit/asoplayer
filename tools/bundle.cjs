@@ -11,7 +11,7 @@
  * frame.markup — части, из которых tools/frame.cjs собирает разметку документа кадра dist/frame.html.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 "use strict";
 const { readFileSync } = require("node:fs");
@@ -21,8 +21,8 @@ const { framePage } = require("./frame.cjs");
 const ROOT = join(__dirname, "..");
 const json = (path) => JSON.parse(readFileSync(join(ROOT, path), "utf8"));
 const readPart = (name) => readFileSync(join(ROOT, "src", name), "utf8");
-const banner = (version) =>
-  `/*! AsoPlayer ${version} | Copyright © Чепела Даниил Максимович (x0doit). All rights reserved. */\n`;
+const banner = (version) => `/*! AsoPlayer ${version} | Copyright © 2026 Чепела Даниил Максимович (x0doit)`
+  + " | https://github.com/x0doit/asoplayer | LICENSE */\n";
 
 /** Часть без шапки, с LF и строкой-именем (mark) в начале; отступ первой строки остаётся. */
 function part(name, read, mark) {

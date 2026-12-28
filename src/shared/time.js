@@ -3,7 +3,7 @@
  * их формы — из словаря (shared/i18n), правило числа — plural.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 const fmt = (value) => {
   value = Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;

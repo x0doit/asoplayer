@@ -5,7 +5,7 @@
  * setRate (часть 17), и скорость вне списка тоже.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const goodRate = (value) => Number.isFinite(value) && value >= 0.25 && value <= 4;
   const SPEEDS = options.speeds === false ? [] : !Array.isArray(options.speeds) ? [0.5, 0.75, 1, 1.25, 1.5, 2]

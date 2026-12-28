@@ -10,7 +10,7 @@
  * одна подпись. Слой кнопок — во весь box, box лежит над видео во всю его площадь.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 const SKIP_GAP = 12;  // зазор над панелью, px
 const SKIP_LABELS = { opening: "skipOpening", ending: "skipEnding", skip: "skip" };

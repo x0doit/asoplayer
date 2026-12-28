@@ -6,7 +6,7 @@
  * Перенесено из проверок кадра AsoPlay (player-frame-recover): сообщения странице — события хозяину.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 "use strict";
 const test = require("node:test");

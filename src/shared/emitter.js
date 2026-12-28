@@ -4,7 +4,7 @@
  * а она уходит в консоль отдельной задачей.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 const emitter = () => {
   let map = Object.create(null);

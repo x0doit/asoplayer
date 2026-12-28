@@ -9,7 +9,7 @@
  * панели — кнопкам поверх видео (measurePanel, page/skips.js).
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const showStart = () => {
     if (video.paused && !video.ended && !restoring && !unsupported) start.classList.remove("is-hidden");

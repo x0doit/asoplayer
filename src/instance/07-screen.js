@@ -11,7 +11,7 @@
  * умеет (Firefox: у него своя кнопка поверх видео) или pip: false — кнопки нет.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const hostScreen = options.fullscreen === "host";
   let pageFullscreen = false;

@@ -10,7 +10,7 @@
  * режиме. destroy() снимает слушатель, порт и подписки; iframe остаётся — он хозяина.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 const CAN_KEYS = ["seek", "keys", "volumeKeys", "recover", "pip", "snapshot"];
 const finite = (value, fallback) => (typeof value === "number" && Number.isFinite(value) ? value : fallback);

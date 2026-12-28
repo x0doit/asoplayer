@@ -1,0 +1,63 @@
+Лицензия AsoPlayer
+
+Copyright © 2026 Чепела Даниил Максимович
+Репозиторий: https://github.com/x0doit/asoplayer
+
+1. Пользоваться можно. Каждый может бесплатно и для любых целей пользоваться
+   AsoPlayer: подключать его на сайты и в приложения, в том числе собранным
+   вместе с кодом сайта или приложения, копировать и распространять без
+   изменений, настраивать через параметры и программный интерфейс из
+   документации (настройки, команды, события, свои типы источников, вид).
+   Изменением кода не считаются сборка вместе с кодом сайта или приложения
+   (склейка, сжатие) и настройка через параметры и программный интерфейс.
+
+2. Менять нельзя. Нельзя менять код AsoPlayer и распространять изменённые
+   версии.
+
+3. Выдавать за своё нельзя. Нельзя убирать или менять имя автора, уведомления
+   об авторстве (в том числе в начале файлов AsoPlayer) и эту лицензию.
+
+4. Автора и репозиторий указывать обязательно. Там, где пользователи сайта или
+   приложения могут это увидеть (например, на странице о проекте или о
+   лицензиях, в описании приложения), укажите автора (Чепела Даниил
+   Максимович) и ссылку на репозиторий https://github.com/x0doit/asoplayer.
+
+5. Без гарантий. AsoPlayer даётся как есть, автор не отвечает за последствия
+   его использования.
+
+Разрешение действует, пока соблюдаются эти условия. Основной текст русский,
+английский ниже является переводом.
+
+------------------------------------------------------------------------------
+
+AsoPlayer License
+
+Copyright © 2026 Чепела Даниил Максимович (x0doit)
+Repository: https://github.com/x0doit/asoplayer
+
+1. You may use it. Anyone may use AsoPlayer free of charge and for any
+   purpose: include it in websites and applications, including bundled with
+   the code of the site or application, copy and distribute it unchanged, and
+   configure it through the parameters and the programmatic interface
+   described in the documentation (options, commands, events, custom source
+   types, appearance). Bundling it with the code of a site or application
+   (concatenation, minification) and configuring it do not count as changing
+   its code.
+
+2. You may not change it. You may not change the code of AsoPlayer or
+   distribute changed versions of it.
+
+3. You may not pass it off as your own. You may not remove or alter the
+   author's name, the authorship notices (including those at the top of the
+   AsoPlayer files) or this license.
+
+4. You must credit the author and the repository. Where the users of your site
+   or application can see it (for example, on an about or licenses page or in
+   the application's description), credit the author, Чепела Даниил Максимович
+   (x0doit), and link to the repository https://github.com/x0doit/asoplayer.
+
+5. No warranty. AsoPlayer is provided as is; the author is not liable for any
+   consequences of its use.
+
+This permission lasts as long as these terms are followed. The Russian text is
+the main one; the English text is a translation.

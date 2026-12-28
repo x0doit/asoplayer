@@ -16,7 +16,7 @@
  * вернулся и плашка снята; не вернулся — failed (часть 16).
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const recoverPlate = el.recover;
   const RETRY_DELAYS = [1000, 3000, 6000];

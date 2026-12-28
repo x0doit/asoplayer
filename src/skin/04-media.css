@@ -6,7 +6,7 @@
  * веса; отступ панели на своём экране страницы — 12 px и в узком плеере.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 @media (hover: hover) and (pointer: fine) {
   .asoplayer .ap-shot:hover, .asoplayer .ap-pip:hover, .asoplayer .ap-native:hover,

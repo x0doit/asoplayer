@@ -4,7 +4,7 @@
  * слову хозяина — setQuality(подпись) (часть 17). Нажатие мимо меню его закрывает.
  *
  * Автор: Чепела Даниил Максимович.
- * AsoPlayer — proprietary, все права защищены (см. /COPYRIGHT).
+ * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const closeQuality = () => {
     if (!qualityWrap.classList.contains("is-open")) return;
