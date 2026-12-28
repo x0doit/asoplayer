@@ -9,7 +9,7 @@
 
 ### Статус
 
-0.1.1, пока пре-релиз: плеер AsoPlay один к одному и программный интерфейс к нему. Плеер на странице:
+0.1.2, пока пре-релиз: плеер AsoPlay один к одному и программный интерфейс к нему. Плеер на странице:
 `AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и своими типами источников; плеер в
 iframe (`AsoPlayer.frame` в документе `dist/frame.html` и `AsoPlayer.connect` на странице); кнопки пропуска отрезков
 (`AsoPlayer.skips`) и клавиши страницы (`AsoPlayer.keys`). Справочник: [docs/api.md](docs/api.md), виджеты страницы:
@@ -92,7 +92,7 @@ docs/page.md        виджеты страницы: кнопки пропуск
 
 Пользоваться AsoPlayer можно бесплатно и для любых целей: подключать на сайты и в приложения, в том числе собранным
 вместе с кодом сайта, копировать без изменений и настраивать через параметры из справочника. Менять код, распространять
-изменённые версии и выдавать AsoPlayer за своё нельзя. Автора (Чепела Даниил Максимович) и ссылку на этот репозиторий
+изменённые версии и выдавать AsoPlayer за своё нельзя. Автора (Чепела Даниэль Максимович) и ссылку на этот репозиторий
 указывать обязательно. Условия полностью: [LICENSE](LICENSE), авторство: [COPYRIGHT](COPYRIGHT).
 
 ---
@@ -104,7 +104,7 @@ player of the AsoPlay site, extracted into a library so that any site can use it
 
 ### Status
 
-0.1.1, for now a pre-release: the AsoPlay player as it is plus a programmatic interface to it. The player on a page:
+0.1.2, for now a pre-release: the AsoPlay player as it is plus a programmatic interface to it. The player on a page:
 `AsoPlayer.create(root, options)` with options, commands, state, events and custom source types; the player in an iframe
 (`AsoPlayer.frame` in the `dist/frame.html` document and `AsoPlayer.connect` on the page); segment skip buttons
 (`AsoPlayer.skips`) and page keys (`AsoPlayer.keys`). See the reference in [docs/api.en.md](docs/api.en.md) and the page
@@ -188,6 +188,6 @@ docs/page.en.md     page widgets: skip buttons and keys
 
 You may use AsoPlayer free of charge and for any purpose: include it in websites and applications, including bundled
 with the site's code, copy it unchanged and configure it through the parameters in the reference. You may not change the
-code, distribute changed versions or pass AsoPlayer off as your own. Crediting the author, Чепела Даниил Максимович
+code, distribute changed versions or pass AsoPlayer off as your own. Crediting the author, Чепела Даниэль Максимович
 (x0doit), and linking to this repository is required. Full terms: [LICENSE](LICENSE); authorship:
 [COPYRIGHT](COPYRIGHT).

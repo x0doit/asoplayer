@@ -10,7 +10,7 @@
  * Картинка в картинке: обычный API (Chrome, Edge, Safari) или webkitSetPresentationMode (старый Safari); браузер её не
  * умеет (Firefox: у него своя кнопка поверх видео) или pip: false — кнопки нет.
  *
- * Автор: Чепела Даниил Максимович.
+ * Автор: Чепела Даниэль Максимович.
  * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const hostScreen = options.fullscreen === "host";

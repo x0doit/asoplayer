@@ -1,10 +1,10 @@
 {
   "name": "asoplayer",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Видеоплеер для сайтов без зависимостей / Dependency-free web video player",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
-  "author": "Чепела Даниил Максимович (x0doit)",
+  "author": "Чепела Даниэль Максимович (x0doit)",
   "type": "module",
   "engines": {
     "node": ">=22"

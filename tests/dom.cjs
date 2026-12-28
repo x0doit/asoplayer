@@ -6,7 +6,7 @@
  * box (offsetWidth, clientWidth, scrollWidth…) и rect (getBoundingClientRect), их ставит проверка; по умолчанию 0.
  * Видео — tests/media.cjs. MutationObserver — по смене атрибута, микрозадачей, как в браузере.
  *
- * Автор: Чепела Даниил Максимович.
+ * Автор: Чепела Даниэль Максимович.
  * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 "use strict";

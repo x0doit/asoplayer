@@ -2,7 +2,7 @@
  * Сборка AsoPlayer в dist/: node tools/build.mjs (npm run build). Склейка — tools/bundle.cjs; файл, которого сборка
  * больше не даёт, из dist/ уходит — там только то, что собрано сейчас.
  *
- * Автор: Чепела Даниил Максимович.
+ * Автор: Чепела Даниэль Максимович.
  * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";

@@ -15,7 +15,7 @@
  * данных нет, offline, source, retries, no-source, backup, continue — «Продолжить» после отказа); recovered — показ
  * вернулся и плашка снята; не вернулся — failed (часть 16).
  *
- * Автор: Чепела Даниил Максимович.
+ * Автор: Чепела Даниэль Максимович.
  * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
   const recoverPlate = el.recover;

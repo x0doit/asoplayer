@@ -2,6 +2,16 @@
 
 Версии по semver, новое сверху. · Versions follow semver, newest first.
 
+## 0.1.2 · 2026-12-28
+
+Исправлено имя автора в лицензии и подписях, пре-релиз; AsoPlayer работает так же, как в 0.1.1. · The author's
+name is corrected in the license and the credits, a pre-release; AsoPlayer works the same as in 0.1.1.
+
+- Автор: Чепела Даниэль Максимович. Так теперь в LICENSE, COPYRIGHT, README, package.json, шапках файлов и строке
+  авторства сборки.
+- The author is Чепела Даниэль Максимович. LICENSE, COPYRIGHT, README, package.json, the file headers and the
+  build's credit line now say so.
+
 ## 0.1.1 · 2026-12-28
 
 Своя лицензия, пре-релиз; AsoPlayer работает так же, как в 0.1.0. · Its own license, a pre-release; AsoPlayer works

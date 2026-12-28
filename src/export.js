@@ -10,7 +10,7 @@
  * (page/skips.js).
  * sourceType(name, spec) — свой тип источника (sources/types.js).
  *
- * Автор: Чепела Даниил Максимович.
+ * Автор: Чепела Даниэль Максимович.
  * AsoPlayer: пользоваться можно, менять и выдавать за своё нельзя (см. /LICENSE).
  */
 const AsoPlayer = Object.freeze({
