@@ -42,14 +42,16 @@ function jsBody(manifest, version, read) {
 }
 
 /** Файлы dist/ по имени. manifest, version, read — для проверок самой склейки; по умолчанию — src/ и package.json. */
-function bundle({ manifest = json("src/manifest.json"), version = json("package.json").version, read = readPart } = {}) {
+function bundle({ manifest = json("src/manifest.json"), version = json("package.json").version,
+  read = readPart } = {}) {
   const body = jsBody(manifest, version, read);
   const files = {
     "asoplayer.js": `${banner(version)}const AsoPlayer = (function () {\n${body}})();\n\nexport { AsoPlayer };\n`,
     "asoplayer.global.js": `${banner(version)}var AsoPlayer = (function () {\n${body}})();\n`,
   };
   if (manifest.css.length) {
-    files["asoplayer.css"] = banner(version) + manifest.css.map((name) => part(name, read, (n) => `/* ${n} */`)).join("\n");
+    const css = manifest.css.map((name) => part(name, read, (n) => `/* ${n} */`));
+    files["asoplayer.css"] = banner(version) + css.join("\n");
   }
   if (manifest.frame) {
     files["frame.html"] = framePage({ parts: manifest.frame.markup.map((name) => read(name)),
