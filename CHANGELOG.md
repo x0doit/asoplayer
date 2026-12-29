@@ -2,6 +2,14 @@
 
 Версии по semver, новое сверху. · Versions follow semver, newest first.
 
+## 0.1.3 · 2026-12-29
+
+Сайт автора в COPYRIGHT, пре-релиз; AsoPlayer работает так же, как в 0.1.2. · The author's site in COPYRIGHT,
+a pre-release; AsoPlayer works the same as in 0.1.2.
+
+- Сайт автора теперь https://x0do.it/, в обеих частях COPYRIGHT, русской и английской.
+- The author's site is now https://x0do.it/, in both the Russian and the English part of COPYRIGHT.
+
 ## 0.1.2 · 2026-12-28
 
 Исправлено имя автора в лицензии и подписях, пре-релиз; AsoPlayer работает так же, как в 0.1.1. · The author's

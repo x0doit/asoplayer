@@ -1,7 +1,7 @@
-/*! AsoPlayer 0.1.2 | Copyright © 2026 Чепела Даниэль Максимович (x0doit) | https://github.com/x0doit/asoplayer | LICENSE */
+/*! AsoPlayer 0.1.3 | Copyright © 2026 Чепела Даниэль Максимович (x0doit) | https://github.com/x0doit/asoplayer | LICENSE */
 var AsoPlayer = (function () {
 "use strict";
-const VERSION = "0.1.2";
+const VERSION = "0.1.3";
 
 // shared/life.js
 const life = () => {

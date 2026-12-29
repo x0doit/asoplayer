@@ -9,7 +9,7 @@
 
 ### Статус
 
-0.1.2, пока пре-релиз: плеер AsoPlay один к одному и программный интерфейс к нему. Плеер на странице:
+0.1.3, пока пре-релиз: плеер AsoPlay один к одному и программный интерфейс к нему. Плеер на странице:
 `AsoPlayer.create(root, options)` с настройками, командами, состоянием, событиями и своими типами источников; плеер в
 iframe (`AsoPlayer.frame` в документе `dist/frame.html` и `AsoPlayer.connect` на странице); кнопки пропуска отрезков
 (`AsoPlayer.skips`) и клавиши страницы (`AsoPlayer.keys`). Справочник: [docs/api.md](docs/api.md), виджеты страницы:
@@ -104,7 +104,7 @@ player of the AsoPlay site, extracted into a library so that any site can use it
 
 ### Status
 
-0.1.2, for now a pre-release: the AsoPlay player as it is plus a programmatic interface to it. The player on a page:
+0.1.3, for now a pre-release: the AsoPlay player as it is plus a programmatic interface to it. The player on a page:
 `AsoPlayer.create(root, options)` with options, commands, state, events and custom source types; the player in an iframe
 (`AsoPlayer.frame` in the `dist/frame.html` document and `AsoPlayer.connect` on the page); segment skip buttons
 (`AsoPlayer.skips`) and page keys (`AsoPlayer.keys`). See the reference in [docs/api.en.md](docs/api.en.md) and the page
